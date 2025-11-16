@@ -223,6 +223,13 @@ public:
 
 		return CUtlSymbolTable::String( id );
 	}
+
+	void RemoveAll()
+	{
+		m_lock.LockForWrite();
+		CUtlSymbolTable::RemoveAll();
+		m_lock.UnlockWrite();
+	}
 	
 private:
 #if defined(_WIN32)
