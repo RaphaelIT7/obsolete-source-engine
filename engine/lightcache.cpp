@@ -1091,7 +1091,7 @@ static float LightIntensityAndDirectionAtPoint( dworldlight_t* pLight, lightzbuf
 static float LightIntensityAndDirectionInBox( dworldlight_t* pLight, 
 											  lightzbuffer_t *pZBuf,
 											  const Vector &mid, const Vector &mins, const Vector &maxs, int fFlags, 
-											  Vector *pDirection ) 
+											  Vector *pDirection, bool bStaticProp = false )
 {
 	// Choose the point closest on the box to the light to get max intensity
 	// within the box....
@@ -1135,6 +1135,16 @@ static float LightIntensityAndDirectionInBox( dworldlight_t* pLight,
 					return 0;
 			}
 			break;
+		case emit_skylight:
+			{
+				int flags = fFlags | LIGHT_NO_RADIUS_CHECK;
+
+				if ( !bStaticProp )
+					flags |= LIGHT_OCCLUDE_VS_PROPS;
+
+				// init intensity with value from center
+				return LightIntensityAndDirectionAtPoint( pLight, pZBuf, mid, flags, NULL, pDirection );
+			}
 		}
 	}
 	else
@@ -1368,7 +1378,8 @@ static const byte *AddWorldLightToLightingState( dworldlight_t* pWorldLight,
 												 LightingState_t& lightingState, LightingStateInfo_t& info,
 												 const Vector& bucketOrigin, const byte* pVis, bool dynamic = false, 
 												 bool bIgnoreVis = false,
-												 bool bIgnoreVisTest = false )
+												 bool bIgnoreVisTest = false,
+												 bool bStaticProp = false)
 {
 	Assert( lightingState.numlights >= 0 && lightingState.numlights <= MAXLOCALLIGHTS );
 
@@ -1399,7 +1410,7 @@ static const byte *AddWorldLightToLightingState( dworldlight_t* pWorldLight,
 	{
 		Vector mins, maxs;
 		ComputeLightcacheBounds( bucketOrigin, &mins, &maxs );
-		ratio = LightIntensityAndDirectionInBox( pWorldLight, pZBuf, bucketOrigin, mins, maxs, dynamic ? LIGHT_NO_OCCLUSION_CHECK : 0, &direction );
+		ratio = LightIntensityAndDirectionInBox( pWorldLight, pZBuf, bucketOrigin, mins, maxs, dynamic ? LIGHT_NO_OCCLUSION_CHECK : 0, &direction, bStaticProp );
 	}
 
 	// No light contribution? Get outta here!
@@ -1880,7 +1891,7 @@ static void AddStaticLighting(
 		{
 			// Now add that world light into our list of worldlights
 			AddWorldLightToLightingState( wl, pZBuf, pCache->m_StaticLightingState, *pCache, origin, pVis,  
-				false, false );
+				false, false, false, bStaticProp );
 		}
 		else
 		{
@@ -2499,8 +2510,9 @@ void AdjustLightCacheOrigin( lightcache_t *pCache, const Vector &origin, int ori
 	Vector center;
 	trace_t tr;
 	Ray_t ray;
-	CTraceFilterWorldOnly worldTraceFilter;
-	ITraceFilter *pTraceFilter = &worldTraceFilter;
+	// Static props block the sun, so the sample point must not end up inside or behind one.
+	CTraceFilterWorldAndProps worldAndPropsTraceFilter( NULL );
+	ITraceFilter *pTraceFilter = &worldAndPropsTraceFilter;
 
 	// quiet compiler
 	tr.startsolid = false;
