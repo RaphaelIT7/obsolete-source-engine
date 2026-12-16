@@ -2737,6 +2737,10 @@ ITexture *LightcacheGetDynamic( const Vector& origin, LightingState_t& lightingS
 		pCache->y    = y;
 		pCache->z    = z;
 		pCache->leaf = originLeaf;
+		pCache->m_LastFrameUpdated_DynamicLighting = -1;
+		pCache->m_LastFrameUpdated_LightStyles = -1;
+		// RaphaelIT7: We should also reset the lighting state as else we'd use whatever the previous entry kept
+		pCache->m_LightStyleLightingState.ZeroLightingState();
 
 		if ( r_lightcachecenter.GetBool() )
 		{
