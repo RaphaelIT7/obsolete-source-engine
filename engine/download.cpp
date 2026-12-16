@@ -26,6 +26,7 @@
 
 #include "download.h"
 #include "tier0/platform.h"
+#include "tier0/icommandline.h"
 #include "download_internal.h"
 
 #include "client.h"
@@ -238,7 +239,7 @@ static bool DecompressBZipToDisk( const char *outFilename, const char *srcFilena
 		char    buf[ OutBufSize ];
 		BZFILE *bzfp = BZ2_bzopen( fullSrcPath, "rb" );
 		RunCodeAtScopeExit(BZ2_bzclose( bzfp ));
-		int totalBytes = 0;
+		int64 totalBytes = 0;
 
 		bool bMapFile = false;
 		char szOutFilenameBase[MAX_PATH];
@@ -270,9 +271,10 @@ static bool DecompressBZipToDisk( const char *outFilename, const char *srcFilena
 					totalBytes += bytesWritten;
 					if ( !bMapFile ) 
 					{
-						if ( totalBytes > MAX_FILE_SIZE )
+						static const int64 s_numMaxFileSizeBytes = (int64)( CommandLine()->ParmValue( "-maxdownloadfilesizemb", 150 ) )*1024*1024;
+						if ( totalBytes > s_numMaxFileSizeBytes )
 						{
-							ConDColorMsg( DownloadErrorColor, "DecompressBZipToDisk: '%s' too big (max %i bytes).\n", srcFilename, MAX_FILE_SIZE );
+							Warning( "DecompressBZipToDisk: '%s' too big (max %.1f megabytes, use launch option -maxdownloadfilesizemb N to override).\n", srcFilename, float( s_numMaxFileSizeBytes )/float( 1024*1024 ) );
 							break; // error out
 						}
 					}
