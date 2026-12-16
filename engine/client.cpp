@@ -750,6 +750,9 @@ void CClientState::Clear( void )
 
 void CClientState::ClearSounds()
 {
+	if ( !sound_precache )
+		return;
+
 	for ( int i = 0; i < g_nMaxSounds; ++i )
 	{
 		sound_precache[ i ].SetSound( NULL );
