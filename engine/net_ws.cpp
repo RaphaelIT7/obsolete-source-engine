@@ -114,7 +114,31 @@ struct LONGPACKET
 	uint32_t	splitCount;
 	uint32_t	totalSize;
 	uint32_t	nExpectedSplitSize;
-	char	buffer[ NET_MAX_MESSAGE ];	// This has to be big enough to hold the largest message
+	int		nExpectedSplitCount;
+	// RaphaelIT7:
+	// Size will be nExpectedSplitSize * nExpectedSplitCount
+	// limited to a max of NET_MAX_MESSAGE so that we avoid allocating an entire NET_MAX_MESSAGE just for a few split packets... such a waste...
+	char*	buffer;
+
+	inline uint32_t GetBufferSize() const
+	{
+		return min( nExpectedSplitSize * nExpectedSplitCount, NET_MAX_MESSAGE );
+	}
+
+	void CreateBuffer()
+	{
+		NukeBuffer();
+		buffer = (char*)malloc(GetBufferSize());
+	}
+
+	void NukeBuffer()
+	{
+		if (buffer)
+		{
+			free(buffer);
+			buffer = nullptr;
+		}
+	}
 };
 
 // Use this to pick apart the network stream, must be packed
@@ -1070,6 +1094,11 @@ public:
 		lastactivetime = 0.0;
 	}
 
+	~CSplitPacketEntry()
+	{
+		netsplit.NukeBuffer();
+	}
+
 public:
 	netadr_t		from;
 	int				splitflags[ MAX_SPLITPACKET_SPLITS ];
@@ -1263,6 +1292,14 @@ bool NET_GetLong( const intp sock, netpacket_t *packet )
 		entry->netsplit.currentSequence	= sequenceNumber;
 		entry->netsplit.splitCount		= packetCount;
 		entry->netsplit.nExpectedSplitSize = nSplitSizeMinusHeader;
+		entry->netsplit.nExpectedSplitCount = packetCount;
+		entry->netsplit.CreateBuffer();
+
+		if (!entry->netsplit.buffer)
+		{ // OOM? We cannot handle this split packet
+			entry->netsplit.currentSequence	= -1;
+			return false;
+		}
 	}
 
 	if ( entry->netsplit.nExpectedSplitSize != nSplitSizeMinusHeader )
@@ -1278,6 +1315,12 @@ bool NET_GetLong( const intp sock, netpacket_t *packet )
 		entry->lastactivetime = net_time + SPLIT_PACKET_STALE_TIME;
 		return false;
 	}
+
+	// RaphaelIT7:
+	// There is no reason to why the count should ever change while sending!
+	// This matters now since the buffer is sized based of what was first asked for
+	if ( entry->netsplit.nExpectedSplitCount != packetCount )
+		return false;
 
 	int size = packet->size - sizeof(SPLITPACKET);
 
@@ -1317,10 +1360,10 @@ bool NET_GetLong( const intp sock, netpacket_t *packet )
 
 	// dimhotepus: Bound the write by the reassembly buffer. packetNumber is only limited by
 	// MAX_SPLITPACKET_SPLITS and the split size by [MIN_SPLIT_SIZE, MAX_SPLIT_SIZE], so offset + size can
-	// exceed sizeof( netsplit.buffer ) (the total size was validated only after all parts arrived, after the
+	// exceed the size of netsplit.buffer (the total size was validated only after all parts arrived, after the
 	// memcpy), letting a remote peer write past the end of the entry (heap overflow).
 	if ( offset < 0 || size < 0 ||
-		 offset + size > static_cast<int>(sizeof(entry->netsplit.buffer)) )
+		 offset + size > static_cast<int>(entry->netsplit.GetBufferSize()) )
 	{
 		char buffer[32];
 		Msg( "NET_GetLong:  Split packet from %s overflows reassembly buffer (number %i/ count %i, offset %i, size %i)\n",
@@ -1334,7 +1377,7 @@ bool NET_GetLong( const intp sock, netpacket_t *packet )
 	if ( entry->netsplit.splitCount <= 0 )
 	{
 		entry->netsplit.currentSequence = -1;	// Clear packet
-		if ( entry->netsplit.totalSize > static_cast<int>(sizeof(entry->netsplit.buffer)) )
+		if ( entry->netsplit.totalSize > entry->netsplit.GetBufferSize() )
 		{
 			char buffer[32];
 			Msg("Split packet too large! %d bytes from %s\n", entry->netsplit.totalSize, packet->from.ToString_safe(buffer) );
