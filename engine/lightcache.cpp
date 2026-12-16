@@ -89,9 +89,12 @@ ConVar r_ambientlightingonly(
 	"Set this to 1 to light models with only ambient lighting (and no static lighting)." );
 
 ConVar r_oldlightselection("r_oldlightselection", "0", FCVAR_CHEAT, "Set this to revert to HL2's method of selecting lights"); 
+ConVar r_lightcache_radiusfactor( "r_lightcache_radiusfactor", "1000", FCVAR_CHEAT, "Allow lights to influence lightcaches beyond the lights' radii" );
 
 static void ComputeAmbientFromSphericalSamples( const Vector& start, 
 						Vector (&lightBoxColor)[6] );
+
+static bool IsDynamicLight( dworldlight_t *pWorldLight );
 
 
 //-----------------------------------------------------------------------------
@@ -1096,6 +1099,8 @@ static float LightIntensityAndDirectionInBox( dworldlight_t* pLight,
 	// Choose the point closest on the box to the light to get max intensity
 	// within the box....
 
+	// Dynamic lights stop at their radius on the world too, so don't stretch them.
+	const float LightRadiusFactor = IsDynamicLight( pLight ) ? 1.0f : r_lightcache_radiusfactor.GetFloat();	// TERROR: try harder to get contributions from lights at the edges of their radii
 	if ( !r_oldlightselection.GetBool() )
 	{
 		switch (pLight->type)
@@ -1105,7 +1110,7 @@ static float LightIntensityAndDirectionInBox( dworldlight_t* pLight,
 				float sphereRadius = (maxs-mid).Length();
 				// first do a sphere/sphere check
 				float dist = (pLight->origin - mid).Length();
-				if ( dist > (sphereRadius + pLight->radius) )
+				if ( dist > (sphereRadius + pLight->radius * LightRadiusFactor) )
 					return 0;
 				// PERFORMANCE: precalc this and store in the light?
 				float angle = acos(pLight->stopdot2);
@@ -1118,7 +1123,7 @@ static float LightIntensityAndDirectionInBox( dworldlight_t* pLight,
 		case emit_point:
 			{
 				float distSqr = CalcSqrDistanceToAABB( mins, maxs, pLight->origin );
-				if ( distSqr > pLight->radius * pLight->radius )
+				if ( distSqr > pLight->radius * pLight->radius * LightRadiusFactor )
 					return 0;
 			}
 
