@@ -5327,7 +5327,7 @@ size_t CFileHandle::Size()
 {
 	Assert( IsValid() );
 
-	unsigned nReturnedSize = std::numeric_limits<unsigned>::max();
+	size_t nReturnedSize = std::numeric_limits<unsigned>::max();
 
 #if defined( SUPPORT_PACKED_STORE )
 	if ( m_VPKHandle )
