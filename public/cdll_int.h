@@ -572,6 +572,9 @@ public:
 	virtual bool			StartDemoRecording( const char *pszFilename, const char *pszFolder = NULL ) = 0;
 	virtual void			StopDemoRecording( void ) = 0;
 	virtual void			TakeScreenshot( const char *pszFilename, const char *pszFolder = NULL ) = 0;
+
+	// RaphaelIT7: Call this during loading to let the loading screen render sometimes
+	virtual void			RenderLoadingScreen() = 0;
 };
 
 abstract_class IVEngineClient : public IVEngineClient013

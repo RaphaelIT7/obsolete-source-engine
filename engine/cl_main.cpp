@@ -2904,6 +2904,8 @@ void CL_InstallAndInvokeClientStringTableCallbacks()
 			intp userDataSize;
 			const void *pUserData = pTable->GetStringUserData( j, &userDataSize );
 			(*pNewFunction)( NULL, pTable, j, pTable->GetString( j ), pUserData );
+
+			engineClient->RenderLoadingScreen();
 		}
 	}
 }

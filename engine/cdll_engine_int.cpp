@@ -568,6 +568,8 @@ public:
 	bool	StartDemoRecording( const char *pszFilename, const char *pszFolder = NULL ) override;
 	void	StopDemoRecording( void ) override;
 	void	TakeScreenshot( const char *pszFilename, const char *pszFolder = NULL ) override;
+
+	void	RenderLoadingScreen() override;
 };
 
 
@@ -2264,5 +2266,17 @@ void CEngineClient::TakeScreenshot( const char *pszFilename, const char *pszFold
 	if ( !bReadPixelsFromFrontBuffer )
 	{
 		Shader_SwapBuffers();
+	}
+}
+
+static double g_pLastLoadingScreenRender;
+constexpr double LOADINGSCREEN_DELAY = 0.05; // Time in seconds to wait before rendering again.
+void CEngineClient::RenderLoadingScreen()
+{
+	if (Plat_FloatTime() > (g_pLastLoadingScreenRender + LOADINGSCREEN_DELAY))
+	{
+		extern void V_RenderVGuiOnly();
+		V_RenderVGuiOnly();
+		g_pLastLoadingScreenRender = Plat_FloatTime();
 	}
 }
