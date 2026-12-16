@@ -1425,10 +1425,12 @@ bool CNetChan::ReadSubChannelData( bf_read &buf, int stream  )
 			length = numFragments * FRAGMENT_SIZE;
 		}
 
-		if ( data->bytes > MAX_FILE_SIZE )
+		// RaphaelIT7: We limit by net_maxfilesize since we shouldn't allow a 16 GB alloc when the limit is way lower...
+		uint64_t maxFileSize = static_cast<uint64_t>( net_maxfilesize.GetInt() ) * 1024 * 1024;
+		if ( data->bytes > maxFileSize )
 		{
 			// This can happen with the compressed path above, which uses VarInt32 rather than MAX_FILE_SIZE_BITS
-			Warning( "Net message exceeds max size (%llu / %llu)\n", MAX_FILE_SIZE, data->bytes );
+			Warning( "Net message exceeds max size (%llu / %llu)\n", maxFileSize, data->bytes );
 			// Subsequent packets for this transfer will treated as invalid since we never setup a buffer.
 			return false;
 		}
