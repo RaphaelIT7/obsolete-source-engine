@@ -130,7 +130,28 @@ private:
 };
 
 alignas(16) static CDecalVertCache g_DecalVertCache;
-static decal_t	*s_pDecalDestroyList = NULL;
+
+//
+// <vitaliy> (Hi John)
+// Destroying decals is an ancient system that we reused for player graffiti decal previews.
+// There is a new system for single-frame decals that are scheduled for immediate cleanup
+// on the same frame that they are inserted. Sometimes these decals don't finish cleaning
+// themselves up until they render for the second frame. That is okay for rendering purposes,
+// but it is a problem if they end up in the cleanup list twice because it can create circular
+// loops in the list or accessing free'd memory. The flags are uint16 and all used up at this
+// point, so we cannot add a flag whether the decal is in the cleanup list already.
+// In order not to increase the size of the decal structure I am making the cleanup list to
+// be terminated by a non-NULL known not valid pointer. This allows all the code to know
+// whether a specific decal_t object is already in the destroy list by checking its pDestroyList
+// member for being non-NULL, and only the per-frame destroy list walking code needs to be aware
+// of stopping at the non-NULL special terminator entry.
+// The "easiest" spot to recreate a circular deadlock was on overpass T-side of monster in the
+// left corner of monster wall and slanted wall to just spam the +spray_menu key and have a
+// conditional breakpoint in R_DecalAddToDestroyList with condition pDecal == s_pDecalDestroyList.
+// That condition will essentially create a loop of decal pointing to itself as next.
+//
+static decal_t * const kpDecalDestroyListNonNullTerminator = reinterpret_cast< decal_t * >( 1 );
+static decal_t	*s_pDecalDestroyList = kpDecalDestroyListNonNullTerminator;
 
 int	g_nMaxDecals = 0;
 
@@ -619,7 +640,7 @@ void R_DecalTerm( worldbrushdata_t *pBrushData, bool term_permanent_decals )
 
 void R_DecalTermAll()
 {
-	s_pDecalDestroyList = NULL;
+	s_pDecalDestroyList = kpDecalDestroyListNonNullTerminator;
 	for ( intp i = 0; i<s_aDecalPool.Count(); i++ )
 	{
 		R_DecalUnlink( s_aDecalPool[i], host_state.worldbrush );
@@ -637,13 +658,13 @@ static void R_DecalCacheClear( decal_t *pdecal )
 void R_DecalFlushDestroyList( void )
 {
 	decal_t *pDecal = s_pDecalDestroyList;
-	while ( pDecal )
+	while ( pDecal != kpDecalDestroyListNonNullTerminator )
 	{
 		decal_t *pNext = pDecal->pDestroyList;
 		R_DecalUnlink( pDecal, host_state.worldbrush );
 		pDecal = pNext;
 	}
-	s_pDecalDestroyList = NULL;
+	s_pDecalDestroyList = kpDecalDestroyListNonNullTerminator;
 }
 
 static void R_DecalAddToDestroyList( decal_t *pDecal )
