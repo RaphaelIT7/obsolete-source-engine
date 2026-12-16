@@ -1212,7 +1212,7 @@ bool NET_GetLong( const intp sock, netpacket_t *packet )
 {
 	if ( packet->size < static_cast<int>(sizeof(SPLITPACKET)) )
 	{
-		Msg( "Invalid split packet length %i\n", packet->size );
+		DevWarning( "Invalid split packet length %i\n", packet->size );
 		return false;
 	}
 
@@ -1232,7 +1232,7 @@ bool NET_GetLong( const intp sock, netpacket_t *packet )
 		 nSplitSizeMinusHeader > MAX_SPLIT_SIZE )
 	{
 		char buffer[32];
-		Msg( "NET_GetLong:  Split packet from %s with invalid split size (number %i/ count %i) where size %i is out of valid range [%llu - %llu]\n", 
+		DevWarning( "NET_GetLong:  Split packet from %s with invalid split size (number %i/ count %i) where size %i is out of valid range [%llu - %llu]\n",
 			packet->from.ToString_safe(buffer), 
 			packetNumber, 
 			packetCount, 
@@ -1246,7 +1246,7 @@ bool NET_GetLong( const intp sock, netpacket_t *packet )
 		 packetCount > MAX_SPLITPACKET_SPLITS )
 	{
 		char buffer[32];
-		Msg( "NET_GetLong:  Split packet from %s with too many split parts (number %i/ count %i) where %llu is max count allowed\n", 
+		DevWarning( "NET_GetLong:  Split packet from %s with too many split parts (number %i/ count %i) where %llu is max count allowed\n",
 			packet->from.ToString_safe(buffer), 
 			packetNumber, 
 			packetCount, 
@@ -1261,19 +1261,36 @@ bool NET_GetLong( const intp sock, netpacket_t *packet )
 	// - part payload bigger than the declared split size overlapped the next parts in the buffer;
 	// - sequenceNumber == -1 collides with the "unused" markers (splitflags are filled with 0xFF,
 	//   currentSequence starts at -1), so the first-packet setup was skipped and splitCount stayed 0.
-	if ( packetCount == 0 ||
-		 packetNumber >= packetCount ||
-		 sequenceNumber == -1 ||
-		 packet->size - static_cast<int>(sizeof(SPLITPACKET)) > nSplitSizeMinusHeader )
+	if ( packetNumber >= packetCount )
 	{
 		char buffer[32];
-		Msg( "NET_GetLong:  Split packet from %s with invalid layout (seq %i, number %i/ count %i, payload %i, split size %i)\n", 
-			packet->from.ToString_safe(buffer), 
-			sequenceNumber,
-			packetNumber, 
-			packetCount, 
-			packet->size - static_cast<int>(sizeof(SPLITPACKET)),
-			nSplitSizeMinusHeader );
+		DevWarning( "NET_GetLong:  Split packet from %s with invalid packet number or count (number %i/ count %i)\n",
+			packet->from.ToString_safe(buffer), packetNumber, packetCount );
+		return false;
+	}
+
+	if ( sequenceNumber == -1 )
+	{
+		char buffer[32];
+		DevWarning( "NET_GetLong:  Split packet from %s with invalid sequence number %i\n",
+			packet->from.ToString_safe(buffer), sequenceNumber );
+		return false;
+	}
+
+	const int payloadSize = packet->size - static_cast<int>(sizeof(SPLITPACKET));
+	if ( payloadSize > nSplitSizeMinusHeader )
+	{
+		char buffer[32];
+		DevWarning( "Split packet from %s has invalid size %i!\n", packet->from.ToString_safe(buffer), payloadSize );
+		return false;
+	}
+
+	// RaphaelIT7: A short part before the last one would leave unwritten buffer memory inside the packet
+	if ( packetNumber < packetCount - 1 && payloadSize != nSplitSizeMinusHeader )
+	{
+		char buffer[32];
+		DevWarning( "Split packet from %s has invalid size %i (expected %i)!\n",
+			packet->from.ToString_safe(buffer), payloadSize, nSplitSizeMinusHeader );
 		return false;
 	}
 
@@ -1305,7 +1322,7 @@ bool NET_GetLong( const intp sock, netpacket_t *packet )
 	if ( entry->netsplit.nExpectedSplitSize != nSplitSizeMinusHeader )
 	{
 		char buffer[32];
-		Msg( "NET_GetLong:  Split packet from %s with inconsistent split size (number %i/ count %i) where size %i not equal to initial size of %i\n", 
+		DevWarning( "NET_GetLong:  Split packet from %s with inconsistent split size (number %i/ count %i) where size %i not equal to initial size of %i\n",
 			packet->from.ToString_safe(buffer), 
 			packetNumber, 
 			packetCount, 
@@ -1320,7 +1337,12 @@ bool NET_GetLong( const intp sock, netpacket_t *packet )
 	// There is no reason to why the count should ever change while sending!
 	// This matters now since the buffer is sized based of what was first asked for
 	if ( entry->netsplit.nExpectedSplitCount != packetCount )
+	{
+		char buffer[32];
+		DevWarning( "NET_GetLong:  Split packet from %s with inconsistent split count (got %i, expected %i)\n",
+			packet->from.ToString_safe(buffer), packetCount, entry->netsplit.nExpectedSplitCount );
 		return false;
+	}
 
 	int size = packet->size - sizeof(SPLITPACKET);
 
@@ -1338,7 +1360,7 @@ bool NET_GetLong( const intp sock, netpacket_t *packet )
 		if ( net_showsplits.GetInt() && net_showsplits.GetInt() != 3 )
 		{
 			char buffer[32];
-			Msg( "<-- [%s] Split packet %4i/%4i seq %5i size %4i mtu %4llu from %s\n", 
+			DevWarning( "<-- [%s] Split packet %4i/%4i seq %5i size %4i mtu %4llu from %s\n",
 				DescribeSocket( sock ),
 				packetNumber + 1, 
 				packetCount, 
@@ -1351,7 +1373,7 @@ bool NET_GetLong( const intp sock, netpacket_t *packet )
 	else
 	{
 		char buffer[32];
-		Msg( "NET_GetLong:  Ignoring duplicated split packet %i of %i (%i bytes) from %s\n", packetNumber + 1, packetCount, size, packet->from.ToString_safe(buffer) );
+		DevWarning( "NET_GetLong:  Ignoring duplicated split packet %i of %i ( %i bytes ) from %s\n", packetNumber + 1, packetCount, size, packet->from.ToString_safe(buffer) );
 	}
 
 
@@ -1366,8 +1388,7 @@ bool NET_GetLong( const intp sock, netpacket_t *packet )
 		 offset + size > static_cast<int>(entry->netsplit.GetBufferSize()) )
 	{
 		char buffer[32];
-		Msg( "NET_GetLong:  Split packet from %s overflows reassembly buffer (number %i/ count %i, offset %i, size %i)\n",
-			packet->from.ToString_safe(buffer), packetNumber, packetCount, offset, size );
+		DevWarning( "Split packet from %s has invalid offset %i!\n", packet->from.ToString_safe(buffer), offset );
 		return false;
 	}
 
@@ -1380,7 +1401,7 @@ bool NET_GetLong( const intp sock, netpacket_t *packet )
 		if ( entry->netsplit.totalSize > entry->netsplit.GetBufferSize() )
 		{
 			char buffer[32];
-			Msg("Split packet too large! %d bytes from %s\n", entry->netsplit.totalSize, packet->from.ToString_safe(buffer) );
+			DevWarning("Split packet too large! %d bytes from %s\n", entry->netsplit.totalSize, packet->from.ToString_safe(buffer) );
 			return false;
 		}
 
