@@ -346,8 +346,8 @@ struct hash<std::basic_string<CharT>> {
 template <typename CharT>
 struct hash<std::basic_string_view<CharT>> {
     using is_avalanching = void;
-    auto operator()(std::basic_string_view<CharT> const& sv) const noexcept -> uint64_t {
-        return detail::wyhash::hash(sv.data(), sizeof(CharT) * sv.size());
+    auto operator()(std::basic_string_view<CharT> const& strv) const noexcept -> uint64_t {
+        return detail::wyhash::hash(strv.data(), sizeof(CharT) * strv.size());
     }
 };
 
