@@ -123,12 +123,12 @@ void CVMPIFile_Memory::Seek( ptrdiff_t pos, FileSystemSeek_t seekType )
 		m_iCurPos = m_DataLen - pos;
 }
 
-unsigned int CVMPIFile_Memory::Tell()
+size_t CVMPIFile_Memory::Tell()
 {
 	return m_iCurPos;
 }
 
-unsigned int CVMPIFile_Memory::Size()
+size_t CVMPIFile_Memory::Size()
 {
 	return m_DataLen;
 }
@@ -250,17 +250,17 @@ void CBaseVMPIFileSystem::Seek( FileHandle_t file, int pos,
 	( (IVMPIFile *)file )->Seek( pos, seekType );
 }
 
-unsigned int CBaseVMPIFileSystem::Tell( FileHandle_t file )
+size_t CBaseVMPIFileSystem::Tell( FileHandle_t file )
 {
 	return ( (IVMPIFile *)file )->Tell();
 }
 
-unsigned int CBaseVMPIFileSystem::Size( FileHandle_t file )
+size_t CBaseVMPIFileSystem::Size( FileHandle_t file )
 {
 	return ( (IVMPIFile *)file )->Size();
 }
 
-unsigned int CBaseVMPIFileSystem::Size( const char *pFilename,
+size_t CBaseVMPIFileSystem::Size( const char *pFilename,
                                         const char *pathID = 0 )
 {
 	FileHandle_t hFile = Open( pFilename, "rb", NULL );

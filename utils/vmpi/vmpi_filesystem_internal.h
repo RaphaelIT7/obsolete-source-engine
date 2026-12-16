@@ -55,9 +55,9 @@ public:
 	virtual int          Read( void *pOutput, int size, FileHandle_t file );
 	virtual int          Write( void const *pInput, int size, FileHandle_t file );
 	virtual void         Seek( FileHandle_t file, int pos, FileSystemSeek_t seekType );
-	virtual unsigned int Tell( FileHandle_t file );
-	virtual unsigned int Size( FileHandle_t file );
-	virtual unsigned int Size( const char *pFilename, const char *pathID );
+	virtual size_t		 Tell( FileHandle_t file );
+	virtual size_t		 Size( FileHandle_t file );
+	virtual size_t		 Size( const char *pFilename, const char *pathID );
 	virtual bool         FileExists( const char *pFileName, const char *pPathID );
 	virtual void         Flush( FileHandle_t file );
 	virtual bool         Precache( const char *pFileName, const char *pPathID );
@@ -77,8 +77,8 @@ struct IVMPIFile
 {
 	virtual void         Close() = 0;
 	virtual void         Seek( ptrdiff_t pos, FileSystemSeek_t seekType ) = 0;
-	virtual unsigned int Tell() = 0;
-	virtual unsigned int Size() = 0;
+	virtual size_t		 Tell() = 0;
+	virtual size_t		 Size() = 0;
 	virtual void         Flush() = 0;
 	virtual ptrdiff_t    Read( void *pOutput, ptrdiff_t size ) = 0;
 	virtual ptrdiff_t    Write( void const *pInput, ptrdiff_t size ) = 0;
@@ -91,8 +91,8 @@ public:
 	CVMPIFile_Memory( const char *pData, ptrdiff_t len, char chMode = 'b' );
 	virtual void         Close();
 	virtual void         Seek( ptrdiff_t pos, FileSystemSeek_t seekType );
-	virtual unsigned int Tell();
-	virtual unsigned int Size();
+	virtual size_t		 Tell();
+	virtual size_t		 Size();
 	virtual void         Flush();
 	virtual ptrdiff_t    Read( void *pOutput, ptrdiff_t size );
 	virtual ptrdiff_t    Write( void const *pInput, ptrdiff_t size );

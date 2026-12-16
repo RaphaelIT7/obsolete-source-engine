@@ -119,9 +119,9 @@ public:
 		m_pPassThru->Seek( m_fp, pos, seekType );
 	}
 
-	virtual unsigned int Tell() { return m_pPassThru->Tell( m_fp ); }
+	virtual size_t Tell() { return m_pPassThru->Tell( m_fp ); }
 
-	virtual unsigned int Size() { return m_pPassThru->Size( m_fp ); }
+	virtual size_t Size() { return m_pPassThru->Size( m_fp ); }
 
 	virtual void Flush() { m_pPassThru->Flush( m_fp ); }
 
