@@ -68,7 +68,9 @@ float Engine_WorldLightAngle( const dworldlight_t *wl, const Vector& lnormal, co
 #define MAX_LIGHTSTYLE_BITS	 MAX_LIGHTSTYLES
 #define MAX_LIGHTSTYLE_BYTES ( (MAX_LIGHTSTYLE_BITS + 7) / 8 )
 
-static byte g_FrameMissCount = 0;
+static int g_CacheEntriesBuiltThisFrame = 0;
+static int g_MaxCacheEntriesBuiltPerFrame = 0;
+static bool g_HighwaterCacheEntries = false;
 static int g_FrameIndex = 0;
 ConVar lightcache_maxmiss("lightcache_maxmiss","2", FCVAR_CHEAT);
 
@@ -2572,17 +2574,15 @@ void AdjustLightCacheOrigin( lightcache_t *pCache, const Vector &origin, int ori
 
 bool AllowFullCacheMiss(int flags)
 {
-	if ( r_framecount < 60 || r_framecount != g_FrameIndex )
-	{
-		g_FrameMissCount = 0;
-		g_FrameIndex = r_framecount;
-	}
-	if ( g_FrameMissCount < lightcache_maxmiss.GetInt() )
-	{
-		g_FrameMissCount++;
+	// early on in the map allow building light cache quickly
+	if ( r_framecount < 60 )
 		return true;
-	}
-	
+
+	// allow some cache misses per frame
+	if ( g_CacheEntriesBuiltThisFrame < lightcache_maxmiss.GetInt() )
+		return true;
+
+	// don't refill light cache for fast objects, just use nearest entry
 	if ( flags & LIGHTCACHEFLAGS_ALLOWFAST )
 		return false;
 
@@ -2591,34 +2591,40 @@ bool AllowFullCacheMiss(int flags)
 
 lightcache_t *FindNearestCache( int x, int y, int z, int leafIndex )
 {
-	int bestDist = INT_MAX;
+	int bestDist = 3; // only allow finding lightcache entries with xyz within 3
 	lightcache_t *pBest = NULL;
 	short current = GetLightLRUTail().lru_prev;
 	int dx, dy, dz;
 	while ( current != LIGHT_LRU_HEAD_INDEX )
 	{
 		lightcache_t *pCache = &lightcache[current];
-		int dist = 0;
-		dx = pCache->x - x;
-		dx = abs(dx);
-		dy = pCache->y - y;
-		dy = abs(dy);
-		dz = pCache->z - z;
-		dz = abs(dz);
-		if ( leafIndex != pCache->leaf )
+
+		// skip invalid cache entries
+		if ( pCache->bucket != 0xFFFF )
 		{
-			dist += 2;
+			int dist = 0;
+			dx = pCache->x - x;
+			dx = abs(dx);
+			dy = pCache->y - y;
+			dy = abs(dy);
+			dz = pCache->z - z;
+			dz = abs(dz);
+			if ( leafIndex != pCache->leaf )
+			{
+				dist += 2;
+			}
+			dist = max(dist, dx);
+			dist = max(dist, dy);
+			dist = max(dist, dz);
+			if ( dist < bestDist )
+			{
+				pBest = pCache;
+				bestDist = dist;
+				if ( dist == 0 )
+					break;
+			}
 		}
-		dist = max(dist, dx);
-		dist = max(dist, dy);
-		dist = max(dist, dz);
-		if ( dist < bestDist )
-		{
-			pBest = pCache;
-			bestDist = dist;
-			if ( dist <= 1 )
-				break;
-		}
+
 		current = pCache->lru_prev;
 	}
 	return pBest;
@@ -2629,6 +2635,19 @@ ITexture *LightcacheGetDynamic( const Vector& origin, LightingState_t& lightingS
 							   LightcacheGetDynamic_Stats &stats, unsigned int flags, bool bDebugModel )
 {
 	VPROF_BUDGET( "LightcacheGet", VPROF_BUDGETGROUP_LIGHTCACHE );
+
+	// per-frame initialization -- todo: should probably have a frame-start call instead, but this works to detect edge
+	if ( r_framecount != g_FrameIndex )
+	{
+		g_FrameIndex = r_framecount;
+		g_CacheEntriesBuiltThisFrame = 0;
+
+		if ( g_HighwaterCacheEntries )
+		{
+			g_HighwaterCacheEntries = false;
+			//DevMsg( "Light cache new highwater mark %d\n", g_MaxCacheEntriesBuiltPerFrame );
+		}
+	}
 
 	LightingStateInfo_t info;
 
@@ -2665,17 +2684,35 @@ ITexture *LightcacheGetDynamic( const Vector& origin, LightingState_t& lightingS
 	else if ( !AllowFullCacheMiss(flags) )
 	{
 		pCache = FindNearestCache( x, y, z, originLeaf );
-		originLeaf = pCache->leaf;
 
-		x = pCache->x;
-		y = pCache->y;
-		z = pCache->z;
+		// If there are no valid lightcache entries close to our target,
+		// we have to generate the cache data -- even if this exceeds the
+		// normal budget for lightcache entries built per frame.
+		if ( pCache )
+		{
+			AssertMsg( pCache->bucket != 0xFFFF, "using invalid light cache entry" );
+
+			originLeaf = pCache->leaf;
+
+			x = pCache->x;
+			y = pCache->y;
+			z = pCache->z;
+		}
 	}
 	if ( !pCache )
 	{
 		VPROF_INCREMENT_COUNTER( "lightcache miss", 1 );
 
 		// cache miss, nothing appropriate from the frame cache, make a new entry
+		g_CacheEntriesBuiltThisFrame++;
+		AssertMsg( g_CacheEntriesBuiltThisFrame != MAX_CACHE_ENTRY, "lightcache per-frame working set exceeds cache size" );
+
+		if ( g_MaxCacheEntriesBuiltPerFrame < g_CacheEntriesBuiltThisFrame )
+		{
+			g_MaxCacheEntriesBuiltPerFrame = g_CacheEntriesBuiltThisFrame;
+			g_HighwaterCacheEntries = true;
+		}
+
 		pCache = NewLightcacheEntry(bucket);
 		
 		// initialize the cache entry based on provided origin
