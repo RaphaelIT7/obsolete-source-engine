@@ -403,6 +403,9 @@ DEFERRED_CON_COMMAND( vprof_on, "Turn on VProf profiler" )
 	}
 }
 
+// RaphaelIT7: Bumped when a budget group is hidden or shown so that cached budget parents get searched again
+static int s_nHideCounter = 0;
+
 CON_COMMAND( budget_toggle_group, "Turn a budget group on/off" )
 {
 	if( args.ArgC() != 2 )
@@ -418,6 +421,7 @@ CON_COMMAND( budget_toggle_group, "Turn a budget group on/off" )
 	}
 
 	g_VProfCurrentProfile.HideBudgetGroup( budgetGroup, !(g_VProfCurrentProfile.GetBudgetGroupFlags( budgetGroup ) & BUDGETFLAG_HIDDEN) );
+	s_nHideCounter = ( s_nHideCounter + 1 ) & 0xFFFF;
 }
 
 
@@ -652,38 +656,75 @@ public:
 
 	void CalculateBudgetGroupTimes_Recursive( CVProfNode *pNode )
 	{
-		// If this node's info is filtered out, then put it in its parent's budget group.
-		CVProfNode *pTestNode = pNode;
-		while ( pTestNode != GetActiveVProfile()->GetRoot() && 
-				( !CanShowBudgetGroup( pTestNode->GetBudgetGroupID() ) || 
-				    ( GetActiveVProfile()->GetBudgetGroupFlags( pTestNode->GetBudgetGroupID() ) & BUDGETFLAG_HIDDEN ) != 0 ) )
+		// RaphaelIT7:
+		// for servers this entire function is basically useless and eats performance like hell
+		// though I won't just break it as there is a VProfExport001 interface (so plugins may be using it!)
+		// NOTE: We also don't need to call ClearPrevTime here because first, it's unused, and second MarkFrame overrides it anyways
+		if ( m_nListeners <= 0 )
 		{
-			pTestNode = pTestNode->GetParent();
+			g_VProfCurrentProfile.SetUsingExport( false );
+			return;
 		}
 
-		int groupID = pTestNode->GetBudgetGroupID();
-		double nodeTime = pNode->GetPrevTimeLessChildren();
-		if ( groupID >= 0 && groupID < min( m_Times.Count(), (intp)IVProfExport::MAX_BUDGETGROUP_TIMES ) )
-		{
-			m_Times[groupID] += nodeTime;
-		}
-		else
-		{
-			Assert( false );
-		}
+		g_VProfCurrentProfile.SetUsingExport( true );
 
-		if( pNode->GetSibling() )
-		{
-			CalculateBudgetGroupTimes_Recursive( pNode->GetSibling() );
-		}
-		if( pNode->GetChild() )
-		{
-			CalculateBudgetGroupTimes_Recursive( pNode->GetChild() );
-		}
+		auto &nodeStack = g_VProfCurrentProfile.GetNodeStack();
 
-		if ( !VProfRecord_IsPlayingBack() )
+		// RaphaelIT7: We don't do this recursively anymore as I did encounter a stack overflow crash
+		bool bIsNotPlayingBack = !VProfRecord_IsPlayingBack();
+		int nCacheKey = m_BudgetFlagsFilter | ( s_nHideCounter << 16 );
+		nodeStack.push_back( pNode );
+		while ( !nodeStack.empty() )
 		{
-			pNode->ClearPrevTime();
+			pNode = nodeStack.back();
+			nodeStack.pop_back();
+
+			if ( !pNode )
+				continue;
+
+			// If this node's info is filtered out, then put it in its parent's budget group.
+			bool bDoParentSearch = true;
+			CVProfNode *pTestNode = pNode->GetCachedParent( nCacheKey );
+			if ( pTestNode )
+				bDoParentSearch = false;
+			else
+				pTestNode = pNode;
+
+			while ( bDoParentSearch && pTestNode != GetActiveVProfile()->GetRoot() && 
+					( !CanShowBudgetGroup( pTestNode->GetBudgetGroupID() ) || 
+						( GetActiveVProfile()->GetBudgetGroupFlags( pTestNode->GetBudgetGroupID() ) & BUDGETFLAG_HIDDEN ) != 0 ) )
+			{
+				pTestNode = pTestNode->GetParent();
+			}
+
+			if ( bDoParentSearch )
+				pNode->SetCachedParent( pTestNode, nCacheKey );
+
+			int groupID = pTestNode->GetBudgetGroupID();
+			double nodeTime = pNode->GetPrevTimeLessChildren();
+			if ( groupID >= 0 && groupID < min( m_Times.Count(), (intp)IVProfExport::MAX_BUDGETGROUP_TIMES ) )
+			{
+				m_Times[groupID] += nodeTime;
+			}
+			else
+			{
+				Assert( false );
+			}
+
+			if( pNode->GetSibling() )
+			{
+				nodeStack.push_back( pNode->GetSibling() );
+			}
+
+			if( pNode->GetChild() )
+			{
+				nodeStack.push_back( pNode->GetChild() );
+			}
+
+			if ( bIsNotPlayingBack )
+			{
+				pNode->ClearPrevTime();
+			}
 		}
 	}
 

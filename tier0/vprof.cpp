@@ -52,6 +52,16 @@ CVProfNode::~CVProfNode()
 
 CVProfNode *CVProfNode::GetSubNode( const tchar *pszName, int detailLevel, const tchar *pBudgetGroupName, int budgetFlags )
 {
+	if ( ChildCount() > 10 )
+	{
+		// RaphaelIT7: For wider nodes (one with many children) this will be faster
+		CVProfNode *pChild = FindChildNode( pszName );
+		if ( pChild )
+		{
+			return pChild;
+		}
+	}
+
 	// Try to find this sub node
 	CVProfNode * child = m_pChild;
 	while ( child ) 
@@ -199,29 +209,87 @@ void CVProfNode::Reset()
 
 void CVProfNode::MarkFrame()
 {
-	m_nPrevFrameCalls = m_nCurFrameCalls;
-	m_PrevFrameTime = m_CurFrameTime;
-	m_iPrevL2CacheMiss = m_iCurL2CacheMiss;
-	m_nTotalCalls += m_nCurFrameCalls;
-	m_TotalTime += m_CurFrameTime;
-	
-	if ( m_PeakTime.IsLessThan( m_CurFrameTime ) )
-	{
-		m_PeakTime = m_CurFrameTime;
-	}
-	
-	m_CurFrameTime.Init();
-	m_nCurFrameCalls = 0;
-	m_iTotalL2CacheMiss += m_iCurL2CacheMiss;
-	m_iCurL2CacheMiss = 0;
+	// RaphaelIT7:
+	// So MarkFrame is called on the root node where we then avoid recursion while also benefiting from a very nice speedup
+	auto &nodeStack = g_VProfCurrentProfile.GetNodeStack();
+	nodeStack.push_back( this );
 
-	if ( m_pChild ) 
+	CVProfNode *pNode = nullptr;
+	if ( g_VProfCurrentProfile.IsUsingExport() )
 	{
-		m_pChild->MarkFrame();
+		// RaphaelIT7:
+		// This is quite "expensive" simply due to how much we read-write
+		// expensive in quotes since I was testing with 6750000 nodes
+		while ( !nodeStack.empty() )
+		{
+			pNode = nodeStack.back();
+			nodeStack.pop_back();
+
+			pNode->m_nPrevFrameCalls = pNode->m_nCurFrameCalls;
+			pNode->m_PrevFrameTime = pNode->m_CurFrameTime;
+			pNode->m_iPrevL2CacheMiss = pNode->m_iCurL2CacheMiss;
+
+			pNode->m_nTotalCalls += pNode->m_nCurFrameCalls;
+			pNode->m_TotalTime += pNode->m_CurFrameTime;
+
+			if ( pNode->m_PeakTime.IsLessThan( pNode->m_CurFrameTime ) )
+			{
+				pNode->m_PeakTime = pNode->m_CurFrameTime;
+			}
+
+			pNode->m_CurFrameTime.Init();
+			pNode->m_nCurFrameCalls = 0;
+
+			pNode->m_iTotalL2CacheMiss += pNode->m_iCurL2CacheMiss;
+			pNode->m_iCurL2CacheMiss = 0;
+
+			if ( pNode->m_pSibling )
+			{
+				nodeStack.push_back( pNode->m_pSibling );
+			}
+
+			if ( pNode->m_pChild )
+			{
+				nodeStack.push_back( pNode->m_pChild );
+			}
+		}
 	}
-	if ( m_pSibling ) 
+	else
 	{
-		m_pSibling->MarkFrame();
+		// RaphaelIT7:
+		// Simple MarkFrame when we don't need all values
+		// Stuff like L2Cache, PrevFrame are not set in here
+		while ( !nodeStack.empty() )
+		{
+			pNode = nodeStack.back();
+			nodeStack.pop_back();
+
+			if ( pNode->m_pSibling )
+			{
+				nodeStack.push_back( pNode->m_pSibling );
+			}
+
+			// RaphaelIT7 - HUGE: This saves a HUGE amount of calls as we skip nodes that weren't touched.
+			if ( pNode->m_nCurFrameCalls == 0 )
+				continue;
+
+			pNode->m_nTotalCalls += pNode->m_nCurFrameCalls;
+			pNode->m_TotalTime += pNode->m_CurFrameTime;
+			pNode->m_PrevFrameTime = pNode->m_CurFrameTime; // RaphaelIT7: Annoying! On the client the vprof graph reads this so we gotta update it
+
+			if ( pNode->m_PeakTime.IsLessThan( pNode->m_CurFrameTime ) )
+			{
+				pNode->m_PeakTime = pNode->m_CurFrameTime;
+			}
+
+			pNode->m_CurFrameTime.Init();
+			pNode->m_nCurFrameCalls = 0;
+
+			if ( pNode->m_pChild )
+			{
+				nodeStack.push_back( pNode->m_pChild );
+			}
+		}
 	}
 }
 
@@ -754,6 +822,7 @@ void CVProfile::FreeNodes_R( CVProfNode *pNode )
 	if ( pNode == GetRoot() )
 	{
 		pNode->m_pChild = nullptr;
+		pNode->m_mapChildren.clear(); // RaphaelIT7: Gotta cleanup :P
 	}
 	else
 	{

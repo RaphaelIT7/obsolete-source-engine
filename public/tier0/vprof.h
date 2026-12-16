@@ -10,6 +10,7 @@
 #include "l2cache.h"
 #include "threadtools.h"
 #include "vprof_telemetry.h"
+#include "tier0/unordered_stuff.h"
 
 // VProf is enabled by default in all configurations.
 #define VPROF_ENABLED
@@ -379,6 +380,52 @@ private:
 
 	intp m_iClientData{ -1 };
 	int m_iUniqueNodeID;
+
+public: // RaphaelIT7: Backported HolyLib_CVProfNode changes below which bring very nice performance improvements to VProf
+	CVProfNode *FindChildNode( const tchar *pszName )
+	{
+		auto it = m_mapChildren.find( pszName );
+		if ( it != m_mapChildren.end() )
+			return it->second;
+
+		return nullptr;
+	}
+
+	void AddChildNode( CVProfNode *pChild )
+	{
+		m_mapChildren[pChild->GetName()] = pChild;
+	}
+
+	size_t ChildCount()
+	{
+		return m_mapChildren.size();
+	}
+
+	void SetCachedParent( CVProfNode *pParent, int budgetFlagsFilter )
+	{
+		m_pCachedParent = pParent;
+		m_nCachedParentFilter = budgetFlagsFilter;
+	}
+
+	CVProfNode *GetCachedParent( int budgetFlagsFilter )
+	{
+		if ( budgetFlagsFilter == m_nCachedParentFilter )
+			return m_pCachedParent;
+
+		return nullptr;
+	}
+
+private:
+	MSVC_BEGIN_WARNING_OVERRIDE_SCOPE()
+	// DLL export looks safe.
+	MSVC_DISABLE_WARNING(4251)
+	unordered_map<const tchar *, CVProfNode *> m_mapChildren;
+	MSVC_END_WARNING_OVERRIDE_SCOPE()
+
+	CVProfNode *m_pCachedParent{ nullptr };
+	// If our filter changes our parent may no longer be valid
+	// Though this usually only happens on a client when the budget panel is used.
+	int m_nCachedParentFilter{ 0 };
 };
 
 //-----------------------------------------------------------------------------
@@ -579,6 +626,21 @@ protected:
 	ThreadId_t m_TargetThreadId;
 
 	StreamOut_t				m_pOutputStream;
+
+public: // RaphaelIT7: HolyLib vprof backport as their needed across DLLs
+	// To keep track if any plugins are using the CVProfExport / if there are any listeners registered
+	void SetUsingExport( bool bUsingExport ) { m_bUsingCVProfExport = bUsingExport; }
+	[[nodiscard]] bool IsUsingExport() const { return m_bUsingCVProfExport; }
+	std::vector<CVProfNode *> &GetNodeStack() { return m_NodeStack; }
+
+protected:
+	bool m_bUsingCVProfExport{ false };
+	// We keep this here so that we don't keep freeing & allocating
+	MSVC_BEGIN_WARNING_OVERRIDE_SCOPE()
+	// DLL export looks safe.
+	MSVC_DISABLE_WARNING(4251)
+	std::vector<CVProfNode *> m_NodeStack;
+	MSVC_END_WARNING_OVERRIDE_SCOPE()
 };
 
 //-------------------------------------
@@ -704,6 +766,9 @@ inline CVProfNode::CVProfNode( const tchar * pszName, int detailLevel, CVProfNod
 	{
 		m_BudgetGroupID = m_pParent->GetBudgetGroupID();
 	}
+
+	if ( m_pParent )
+		m_pParent->AddChildNode( this );
 }
 
 
