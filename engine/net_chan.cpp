@@ -152,7 +152,7 @@ void CNetChan::CompressFragments()
 		dataFragments_t *data = m_WaitingList[i][0];
 
 		// if data is already compressed or too small, skip it
-		if ( data->isCompressed || (int)data->bytes < net_compresspackets_minsize.GetInt() || (int)data->bytes > net_compresspackets_maxsize.GetInt() )
+		if ( data->isCompressed || (int64)data->bytes < net_compresspackets_minsize.GetInt() || (int64)data->bytes > net_compresspackets_maxsize.GetInt() )
 			continue;
 
 		// if we already started sending this block, we can't compress it anymore
@@ -1227,7 +1227,7 @@ bool CNetChan::SendSubChannelData( bf_write &buf, size_t nReservedUnreliableSize
 
 		buf.WriteOneBit( 1 ); // data follows:
 
-		unsigned int offset = subChan->startFraggment[i]*FRAGMENT_SIZE;
+		uint64_t offset = static_cast<uint64_t>( subChan->startFraggment[i] )*FRAGMENT_SIZE;
 		unsigned int length = subChan->numFragments[i]*FRAGMENT_SIZE;
 
 		if ( (subChan->startFraggment[i]+subChan->numFragments[i]) == data->numFragments )
@@ -1314,7 +1314,7 @@ bool CNetChan::SendSubChannelData( bf_write &buf, size_t nReservedUnreliableSize
 			// RaphaelIT7: This was changed to write in chunks to avoid a possible stack overflow- as at this point the net buffer is on the stack too!
 			char tmpbuf[FRAGMENT_SIZE];
 			unsigned int remaining = length;
-			unsigned int fileOffset = offset;
+			uint64_t fileOffset = offset;
 			while (remaining > 0)
 			{
 				int chunkSize = min(remaining, FRAGMENT_SIZE);
@@ -1348,7 +1348,7 @@ bool CNetChan::ReadSubChannelData( bf_read &buf, int stream  )
 	dataFragments_t * data = &m_ReceiveList[stream]; // get list
 	uint64_t startFragment = 0;
 	uint32_t numFragments = 0;
-	unsigned int offset = 0;
+	uint64_t offset = 0;
 	unsigned int length = 0;
 	
 	bool bSingleBlock = buf.ReadOneBit() == 0; // is single block ?
@@ -1471,7 +1471,7 @@ bool CNetChan::ReadSubChannelData( bf_read &buf, int stream  )
 		delete[] data->buffer;
 		data->buffer = NULL;
 		char buffer[32];
-		ConMsg("Malformed fragment ofs %i len %d, buffer size %llu from %s\n", offset, length, PAD_NUMBER(data->bytes, 4), remote_address.ToString_safe(buffer) );
+		ConMsg("Malformed fragment ofs %llu len %d, buffer size %llu from %s\n", offset, length, PAD_NUMBER(data->bytes, 4), remote_address.ToString_safe(buffer) );
 		return false;
 	}
 
