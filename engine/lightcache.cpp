@@ -52,13 +52,13 @@
 
 
 // this should be prime to make the hash better
-#define MAX_CACHE_ENTRY		200
+#define MAX_CACHE_ENTRY		1021
 #define MAX_CACHE_BUCKETS	MAX_CACHE_ENTRY
 
 // number of bits per grid in x, y, z
 #define HASH_GRID_SIZEX		5
 #define	HASH_GRID_SIZEY		5
-#define	HASH_GRID_SIZEZ		7
+#define	HASH_GRID_SIZEZ		6
 
 #define LIGHTCACHE_SNAP_EPSILON	0.5f
 
