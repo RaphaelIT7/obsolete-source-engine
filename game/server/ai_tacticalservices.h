@@ -6,6 +6,7 @@
 #define AI_TACTICALSERVICES_H
 
 #include "ai_component.h"
+#include "ai_network.h"
 
 #if defined( _WIN32 )
 #pragma once
@@ -25,7 +26,8 @@ enum FlankType_t
 
 //-----------------------------------------------------------------------------
 
-class CAI_TacticalServices : public CAI_Component
+class CAI_TacticalServices : public CAI_Component,
+							 public CAI_NetworkCallback
 {
 public:
 	CAI_TacticalServices( CAI_BaseNPC *pOuter )
@@ -34,6 +36,8 @@ public:
 	{
 		m_bAllowFindLateralLos = true;
 	}
+
+	~CAI_TacticalServices();
 	
 	void Init( CAI_Network *pNetwork );
 
@@ -49,6 +53,9 @@ public:
 
 	void			AllowFindLateralLos( bool bAllow ) { m_bAllowFindLateralLos = bAllow; }
 
+	virtual void	OnNetworkRemove();
+	bool			HasValidNetwork() { if ( !m_pNetwork ) { m_pNetwork = GetFallbackNetwork(); } return m_pNetwork != NULL; }
+
 private:
 	// Checks lateral cover
 	bool			TestLateralCover( const Vector &vecCheckStart, const Vector &vecCheckEnd, float flMinDist );
@@ -61,7 +68,7 @@ private:
 	
 	Vector			GetNodePos( int );
 
-	CAI_Network *GetNetwork()				{ return m_pNetwork; }
+	CAI_Network *GetNetwork()				{ HasValidNetwork(); return m_pNetwork; }
 	const CAI_Network *GetNetwork() const	{ return m_pNetwork; }
 
 	CAI_Pathfinder *GetPathfinder()				{ return m_pPathfinder; }

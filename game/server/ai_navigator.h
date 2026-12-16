@@ -18,6 +18,8 @@
 #include "ai_navtype.h"
 #include "ai_motor.h"
 
+#include "ai_network.h"
+
 class CAI_BaseNPC;
 class CAI_Motor;
 class CAI_Route;
@@ -270,7 +272,8 @@ struct AI_ProgressFlyPathParams_t
 //-----------------------------------------------------------------------------
 
 class CAI_Navigator : public CAI_Component,
-					  public CAI_DefMovementSink
+					  public CAI_DefMovementSink,
+					  public CAI_NetworkCallback
 {
 	typedef CAI_Component BaseClass;
 public:
@@ -405,9 +408,9 @@ public:
 	AI_PathNode_t		GetNearestNode();
 	Vector				GetNodePos( AI_PathNode_t );
 
-	CAI_Network *		GetNetwork()						{ return m_pAINetwork; }
+	CAI_Network *		GetNetwork()						{ HasValidNetwork(); return m_pAINetwork; }
 	const CAI_Network *	GetNetwork() const					{ return m_pAINetwork; }
-	void 				SetNetwork( CAI_Network *pNetwork ) { m_pAINetwork = pNetwork; }
+	void 				SetNetwork( CAI_Network *pNetwork );
 	
 	CAI_Path *			GetPath()							{ return m_pPath; }
 	const CAI_Path *	GetPath() const						{ return m_pPath; }
@@ -448,6 +451,9 @@ public:
 	// --------------------------------
 
 	CBaseEntity *		GetBlockingEntity()	{ return m_hLastBlockingEnt; }
+
+	virtual void		OnNetworkRemove();
+	bool				HasValidNetwork() { if ( !m_pAINetwork ) { m_pAINetwork = GetFallbackNetwork(); } return m_pAINetwork != NULL; }
 	
 protected:
 	// --------------------------------

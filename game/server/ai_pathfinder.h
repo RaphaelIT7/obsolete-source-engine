@@ -11,6 +11,8 @@
 #include "ai_component.h"
 #include "ai_navtype.h"
 
+#include "ai_network.h"
+
 #if defined( _WIN32 )
 #pragma once
 #endif
@@ -45,7 +47,8 @@ enum RouteBuildFlags_e
 //
 //-----------------------------------------------------------------------------
 
-class CAI_Pathfinder : public CAI_Component
+class CAI_Pathfinder : public CAI_Component,
+					   public CAI_NetworkCallback
 {
 public:
 	CAI_Pathfinder( CAI_BaseNPC *pOuter )
@@ -54,6 +57,8 @@ public:
 		m_pNetwork( NULL )
 	{
 	}
+
+	~CAI_Pathfinder();
 
 	void Init( CAI_Network *pNetwork );
 	
@@ -100,6 +105,9 @@ public:
 	// --------------------------------
 	
 	void DrawDebugGeometryOverlays( int m_debugOverlays );
+
+	virtual void	OnNetworkRemove();
+	bool			HasValidNetwork() { if ( !m_pNetwork ) { m_pNetwork = GetFallbackNetwork(); } return m_pNetwork != NULL; }
 
 protected:
 	virtual bool	CanUseLocalNavigation() { return true; }
@@ -190,7 +198,7 @@ private:
 
 	//---------------------------------
 	
-	CAI_Network *GetNetwork()				{ return m_pNetwork; }
+	CAI_Network *GetNetwork()				{ HasValidNetwork(); return m_pNetwork; }
 	const CAI_Network *GetNetwork() const	{ return m_pNetwork; }
 	
 	CAI_Network *m_pNetwork;

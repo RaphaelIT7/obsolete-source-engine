@@ -79,6 +79,8 @@ public:
 	CNodeList( AI_NearNode_t *pMemory, int count ) : CUtlPriorityQueue<AI_NearNode_t>( pMemory, count, IsLowerPriority ) {}
 };
 
+class CAI_NetworkCallback;
+
 //-----------------------------------------------------------------------------
 // CAI_Network
 //
@@ -128,6 +130,9 @@ public:
 	}
 	
 	CAI_Node**		AccessNodes() const	{ return m_pAInode; }
+
+	void			AddOnRemoveCallback(CAI_NetworkCallback* callback);
+	void			RemoveOnRemoveCallback(CAI_NetworkCallback* callback);
 	
 private:
 	friend class CAI_NetworkManager;
@@ -168,10 +173,19 @@ private:
 	NearNodeCache_T		m_NearestCache[NEARNODE_CACHE_SIZE];	// Cache of nearest nodes
 	int					m_iNearestCacheNext;					// Oldest record in the cache
 
+	CUtlVector<CAI_NetworkCallback*> m_pRemoveCallbacks;
+
 #ifdef AI_NODE_TREE
 	ISpatialPartition * m_pNodeTree;
 	CUtlVector<intp>		m_GatheredNodes;
 #endif
+};
+
+class CAI_NetworkCallback
+{
+public:
+	virtual void		OnNetworkRemove() {};
+	virtual CAI_Network *GetFallbackNetwork();
 };
 
 //-----------------------------------------------------------------------------
