@@ -189,8 +189,6 @@ public:
 	// dimhotepus: TF2 backport. Expose as public.
 	[[nodiscard]] float	GetBuoyancyRatio() const override { return m_buoyancyRatio; }
 
-	[[nodiscard]] float	GetBuoyancyRatio( void ) const override { return m_buoyancyRatio; }
-
 	[[nodiscard]] IPhysicsEnvironment	*GetEnvironment() const override;
 
 	// local functions

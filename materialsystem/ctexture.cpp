@@ -825,7 +825,9 @@ void CReferenceToHandleTexture::DeleteIfUnreferenced()
 //DEFINE_FIXEDSIZE_ALLOCATOR( CTexture, 1024, true );
 
 
-
+//-----------------------------------------------------------------------------
+// Static instance of VTF texture
+//-----------------------------------------------------------------------------
 // For safety's sake, we allow any of the threads that intersect with rendering
 // to have their own state vars. In practice, we expect only the matqueue thread 
 // and the main thread to ever hit s_pVTFTexture. 
@@ -3598,6 +3600,10 @@ void CTexture::NotifyUnloadedFile()
 	g_pFullFileSystem->NotifyFileUnloaded( pCacheFileName, "GAME" );
 }
 
+// Get an optimal read buffer, only resize if necessary.
+// dimhotepus: Moved here. 2 MiB -> 8 MiB as modern textures are larger.
+constexpr int kMinimumTextureBufferSize = 8 * 1024 * 1024;
+
 //-----------------------------------------------------------------------------
 // Sets or updates the texture bits
 //-----------------------------------------------------------------------------
@@ -3614,7 +3620,6 @@ void CTexture::ReconstructTexture( bool bCopyFromCurrent )
 	int oldFrameCount = m_nFrameCount;
 
 	// FIXME: Should RenderTargets be a special case of Procedural?
-	char *pResolvedFilename = NULL;
 	IVTFTexture *pVTFTexture = NULL;
 	
 	{
@@ -3641,9 +3646,14 @@ void CTexture::ReconstructTexture( bool bCopyFromCurrent )
 			char pCacheFileName[ MATERIAL_MAX_PATH ] = { 0 };
 			GetCacheFilename( pCacheFileName, ssize( pCacheFileName ) );
 		
+			char *pResolvedFilename = NULL;
+
 			// Get the data from disk...
 			// NOTE: Reloading the texture bits can cause the texture size, frames, format, pretty much *anything* can change.
 			pVTFTexture = LoadTextureBitsFromFile( pCacheFileName, &pResolvedFilename );
+
+			// allocated by strdup
+			free( pResolvedFilename );
 		}
 	}
 
@@ -3746,11 +3756,8 @@ void CTexture::ReconstructTexture( bool bCopyFromCurrent )
 
 	tmZone( TELEMETRY_LEVEL0, TMZF_NONE, "%s - Final Cleanup", __FUNCTION__ );
 
-	// allocated by strdup
-	free( pResolvedFilename );
-
 	// the pc can afford to persist a large buffer
-	FreeOptimalReadBuffer( 6*1024*1024 );
+	FreeOptimalReadBuffer( kMinimumTextureBufferSize + 1 );
 }
 
 void CTexture::GetCacheFilename( char* pOutBuffer, int nBufferSize ) const
@@ -3957,7 +3964,7 @@ void CTexture::DeleteIfUnreferenced()
 	if ( ThreadInMainThread() )
 	{
 		// Render thread better not be active or bad things can happen.
-		Assert( MaterialSystem()->GetRenderThreadId() == -1 );
+		Assert( MaterialSystem()->GetRenderThreadId() == INVALID_THREAD_ID );
 		TextureManager()->RemoveTexture( this );
 		return;
 	}
@@ -4081,26 +4088,20 @@ bool SLoadTextureBitsFromFile( IVTFTexture **ppOutVtfTexture, FileHandle_t hFile
 	// NOTE! NOTE! NOTE! or by the streaming texture code!
 	Assert( ppOutVtfTexture != NULL && *ppOutVtfTexture != NULL );
 
-	// dimhotepus: Drop debug code.
-	//if ( V_strstr( pName, "c_rocketlauncher/c_rocketlauncher" ) )
-	//{
-	//	int i = 0;
-	//	i = 3;
-	//}
-
 	CUtlBuffer buf;
 
 	{
 		tmZone( TELEMETRY_LEVEL0, TMZF_NONE, "%s - ReadHeaderFromFile", __FUNCTION__ );
-		unsigned int nHeaderSize = VTFFileHeaderSize( VTF_MAJOR_VERSION );
+		constexpr unsigned int nHeaderSize = VTFFileHeaderSize( VTF_MAJOR_VERSION );
 
 		// restrict read to the header only!
 		// header provides info to avoid reading the entire file
 		int nBytesOptimalRead = GetOptimalReadBuffer( &buf, hFile, nHeaderSize );
 		int nBytesRead = g_pFullFileSystem->ReadEx( buf.Base(), nBytesOptimalRead, Min( nHeaderSize, ( unsigned ) g_pFullFileSystem->Size( hFile ) ), hFile ); // only read as much as the file has
 		buf.SeekPut( CUtlBuffer::SEEK_HEAD, nBytesRead );
-		nBytesRead = nHeaderSize = ( buf.Base<VTFFileBaseHeader_t>() )->headerSize;
-		g_pFullFileSystem->Seek( hFile, nHeaderSize, FILESYSTEM_SEEK_HEAD );
+		unsigned nRealHeaderSize;
+		nBytesRead = nRealHeaderSize = ( buf.Base<VTFFileBaseHeader_t>() )->headerSize;
+		g_pFullFileSystem->Seek( hFile, nRealHeaderSize, FILESYSTEM_SEEK_HEAD );
 	}
 
 	// Unserialize the header only
@@ -4142,8 +4143,11 @@ bool SLoadTextureBitsFromFile( IVTFTexture **ppOutVtfTexture, FileHandle_t hFile
 
 	// Read only the portion of the file that we care about
 	g_pFullFileSystem->Seek( hFile, 0, FILESYSTEM_SEEK_HEAD );
-	int nBytesOptimalRead = GetOptimalReadBuffer( &buf, hFile, nFileSize );
-	int nBytesRead = g_pFullFileSystem->ReadEx( buf.Base(), nBytesOptimalRead, nFileSize, hFile );
+
+	const int nBytesOptimalRead = GetOptimalReadBuffer( &buf, hFile, nFileSize );
+	RunCodeAtScopeExit(FreeOptimalReadBuffer( kMinimumTextureBufferSize + 1 ));
+
+	const int nBytesRead = g_pFullFileSystem->ReadEx( buf.Base(), nBytesOptimalRead, nFileSize, hFile );
 	buf.SeekPut( CUtlBuffer::SEEK_HEAD, nBytesRead );
 
 	// Some hardware doesn't support copying textures to other textures. For them, we need to reread the 
@@ -4155,9 +4159,6 @@ bool SLoadTextureBitsFromFile( IVTFTexture **ppOutVtfTexture, FileHandle_t hFile
 
 	// NOTE: Skipping mip levels here will cause the size to be changed
 	bool bRetVal = ( *ppOutVtfTexture )->UnserializeEx( buf, false, nForceFlags, nMipSkipCount );
-
-	FreeOptimalReadBuffer( 6*1024*1024 );
-
 	if ( !bRetVal )
 	{
 		Warning( "Error reading texture data \"%s\"\n", pCacheFileName );
@@ -4443,28 +4444,33 @@ int ComputeMipSkipCount( const char* pName, const TexDimensions_t& mappingDims, 
 //-----------------------------------------------------------------------------
 int GetOptimalReadBuffer( CUtlBuffer* pOutOptimalBuffer, FileHandle_t hFile, int nSize )
 {
+	// NOTE! NOTE! NOTE! If you are making changes to this function, be aware that it has threading
+	// NOTE! NOTE! NOTE! implications. It can be called synchronously by the Main thread, 
+	// NOTE! NOTE! NOTE! or by the streaming texture code!
 	tmZone( TELEMETRY_LEVEL0, TMZF_NONE, "%s (%d bytes)", __FUNCTION__, nSize );
 	Assert( pOutOptimalBuffer != NULL );
 
-	// get an optimal read buffer, only resize if necessary
-	const int minSize = 2 * 1024 * 1024;	// Uses 2MB min to avoid fragmentation
-	nSize = max( nSize, minSize );
+	nSize = max( nSize, kMinimumTextureBufferSize );
 	int nBytesOptimalRead = g_pFullFileSystem->GetOptimalReadSize( hFile, nSize );
 
-	if ( nBytesOptimalRead > s_nOptimalReadBufferSize )
+	void *&buffer = s_pOptimalReadBuffer;
+	int &size = s_nOptimalReadBufferSize;
+
+	if ( nBytesOptimalRead > size )
 	{
 		FreeOptimalReadBuffer( 0 );
 
-		s_nOptimalReadBufferSize = nBytesOptimalRead;
-		s_pOptimalReadBuffer = g_pFullFileSystem->AllocOptimalReadBuffer( hFile, nSize );
+		size = nBytesOptimalRead;
+		buffer = g_pFullFileSystem->AllocOptimalReadBuffer( hFile, nSize );
+
 		if ( mat_spewalloc.GetBool() )
 		{
-			Msg( "Allocated optimal read buffer of %d bytes @ 0x%p for thread %d\n", s_nOptimalReadBufferSize, s_pOptimalReadBuffer, ThreadGetCurrentId() );
+			Msg( "Allocated optimal read buffer of %d bytes @ 0x%p for thread %lu\n", size, buffer, ThreadGetCurrentId() );
 		}
 	}
 
 	// set external buffer and reset to empty
-	( *pOutOptimalBuffer ).SetExternalBuffer( s_pOptimalReadBuffer, s_nOptimalReadBufferSize, 0 );
+	( *pOutOptimalBuffer ).SetExternalBuffer( buffer, size, 0 );
 
 	// return the optimal read size
 	return nBytesOptimalRead;
@@ -4475,17 +4481,25 @@ int GetOptimalReadBuffer( CUtlBuffer* pOutOptimalBuffer, FileHandle_t hFile, int
 //-----------------------------------------------------------------------------
 void FreeOptimalReadBuffer( int nMaxSize )
 {
+	// NOTE! NOTE! NOTE! If you are making changes to this function, be aware that it has threading
+	// NOTE! NOTE! NOTE! implications. It can be called synchronously by the Main thread, 
+	// NOTE! NOTE! NOTE! or by the streaming texture code!
 	tmZone( TELEMETRY_LEVEL0, TMZF_NONE, "%s", __FUNCTION__ );
 
-	if ( s_pOptimalReadBuffer && s_nOptimalReadBufferSize >= nMaxSize )
+	void *&buffer = s_pOptimalReadBuffer;
+	int &size = s_nOptimalReadBufferSize;
+
+	if ( buffer && size >= nMaxSize )
 	{
 		if ( mat_spewalloc.GetBool() )
 		{
-			Msg( "Freeing optimal read buffer of %d bytes @ 0x%p for thread %d\n", s_nOptimalReadBufferSize, s_pOptimalReadBuffer, ThreadGetCurrentId() );
+			Msg( "Freeing optimal read buffer of %d bytes @ 0x%p for thread %lu\n", size, buffer, ThreadGetCurrentId() );
 		}
-		g_pFullFileSystem->FreeOptimalReadBuffer( s_pOptimalReadBuffer );
-		s_pOptimalReadBuffer = NULL;
-		s_nOptimalReadBufferSize = 0;
+
+		g_pFullFileSystem->FreeOptimalReadBuffer( buffer );
+
+		buffer = nullptr;
+		size = 0;
 	}
 }
 

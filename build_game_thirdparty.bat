@@ -49,13 +49,13 @@ POPD
 
 
 REM Build celt.
-MSBuild.exe /m /p:Platform=%MSBUILD_PLATFORM% /p:Configuration=Debug thirdparty\celt\win32\VS2022\libcelt\libcelt.vcxproj
+MSBuild.exe /m /p:PlatformToolset=v143 /p:Platform=%MSBUILD_PLATFORM% /p:Configuration=Debug thirdparty\celt\win32\VS2022\libcelt\libcelt.vcxproj
 if ERRORLEVEL 1 (
   ECHO MSBuild Debug for thirdparty\celt failed.
   EXIT /B 1
 )
 
-MSBuild.exe /m /p:Platform=%MSBUILD_PLATFORM% /p:Configuration=Release thirdparty\celt\win32\VS2022\libcelt\libcelt.vcxproj
+MSBuild.exe /m /p:PlatformToolset=v143 /p:Platform=%MSBUILD_PLATFORM% /p:Configuration=Release thirdparty\celt\win32\VS2022\libcelt\libcelt.vcxproj
 if ERRORLEVEL 1 (
   ECHO MSBuild Release for thirdparty\celt failed.
   EXIT /B 1
@@ -63,13 +63,13 @@ if ERRORLEVEL 1 (
 
 
 REM Build cryptopp.
-MSBuild.exe /m /p:Platform=%MSBUILD_PLATFORM% /p:Configuration=Debug thirdparty\cryptopp\cryptlib.vcxproj
+MSBuild.exe /m /p:PlatformToolset=v143 /p:Platform=%MSBUILD_PLATFORM% /p:Configuration=Debug thirdparty\cryptopp\cryptlib.vcxproj
 if ERRORLEVEL 1 (
   ECHO MSBuild Debug for thirdparty\cryptopp\cryptlib failed.
   EXIT /B 1
 )
 
-MSBuild.exe /m /p:Platform=%MSBUILD_PLATFORM% /p:Configuration=Release thirdparty\cryptopp\cryptlib.vcxproj
+MSBuild.exe /m /p:PlatformToolset=v143 /p:Platform=%MSBUILD_PLATFORM% /p:Configuration=Release thirdparty\cryptopp\cryptlib.vcxproj
 if ERRORLEVEL 1 (
   ECHO MSBuild Release for thirdparty\cryptopp\cryptlib failed.
   EXIT /B 1
@@ -179,22 +179,22 @@ POPD
 
 
 REM Build protobuf.
-MSBuild.exe /m /p:Platform=%MSBUILD_PLATFORM% /p:Configuration=Debug thirdparty\protobuf\vsprojects\libprotobuf.vcxproj
+MSBuild.exe /m /p:PlatformToolset=v143 /p:Platform=%MSBUILD_PLATFORM% /p:Configuration=Debug thirdparty\protobuf\vsprojects\libprotobuf.vcxproj
 if ERRORLEVEL 1 (
   ECHO MSBuild Debug for thirdparty\protobuf\libprotobuf failed.
   EXIT /B 1
 )
-MSBuild.exe /m /p:Platform=%MSBUILD_PLATFORM% /p:Configuration=Release thirdparty\protobuf\vsprojects\libprotobuf.vcxproj
+MSBuild.exe /m /p:PlatformToolset=v143 /p:Platform=%MSBUILD_PLATFORM% /p:Configuration=Release thirdparty\protobuf\vsprojects\libprotobuf.vcxproj
 if ERRORLEVEL 1 (
   ECHO MSBuild Release for thirdparty\protobuf\libprotobuf failed.
   EXIT /B 1
 )
-MSBuild.exe /m /p:Platform=%MSBUILD_PLATFORM% /p:Configuration=Debug thirdparty\protobuf\vsprojects\protoc.vcxproj
+MSBuild.exe /m /p:PlatformToolset=v143 /p:Platform=%MSBUILD_PLATFORM% /p:Configuration=Debug thirdparty\protobuf\vsprojects\protoc.vcxproj
 if ERRORLEVEL 1 (
   ECHO MSBuild Debug for thirdparty\protobuf\protoc failed.
   EXIT /B 1
 )
-MSBuild.exe /m /p:Platform=%MSBUILD_PLATFORM% /p:Configuration=Release thirdparty\protobuf\vsprojects\protoc.vcxproj
+MSBuild.exe /m /p:PlatformToolset=v143 /p:Platform=%MSBUILD_PLATFORM% /p:Configuration=Release thirdparty\protobuf\vsprojects\protoc.vcxproj
 if ERRORLEVEL 1 (
   ECHO MSBuild Release for thirdparty\protobuf\protoc failed.
   EXIT /B 1
@@ -287,13 +287,13 @@ POPD
 
 
 REM Build speex.
-MSBuild.exe /m /p:Platform=%MSBUILD_PLATFORM% /p:Configuration=Debug thirdparty\speex\win32\VS2022\libspeex\libspeex.vcxproj
+MSBuild.exe /m /p:PlatformToolset=v143 /p:Platform=%MSBUILD_PLATFORM% /p:Configuration=Debug thirdparty\speex\win32\VS2022\libspeex\libspeex.vcxproj
 if ERRORLEVEL 1 (
   ECHO MSBuild Debug for thirdparty\speex failed.
   EXIT /B 1
 )
 
-MSBuild.exe /m /p:Platform=%MSBUILD_PLATFORM% /p:Configuration=Release thirdparty\speex\win32\VS2022\libspeex\libspeex.vcxproj
+MSBuild.exe /m /p:PlatformToolset=v143 /p:Platform=%MSBUILD_PLATFORM% /p:Configuration=Release thirdparty\speex\win32\VS2022\libspeex\libspeex.vcxproj
 if ERRORLEVEL 1 (
   ECHO MSBuild Release for thirdparty\speex failed.
   EXIT /B 1

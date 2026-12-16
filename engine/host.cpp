@@ -961,8 +961,8 @@ static void UseDefaultBindings()
 	RunCodeAtScopeExit(g_pFileSystem->Close(f));
 
 	// read file into memory
-	const unsigned size{ g_pFileSystem->Size(f) };
-	if ( size == std::numeric_limits<unsigned>::max() )
+	const size_t size{ g_pFileSystem->Size(f) };
+	if ( size >= std::numeric_limits<unsigned>::max() )
 	{
 		// dimhotepus: File is too large or unable to get size.
 		ConWarning( "%s is too large or has unknown size\n", szFileName );

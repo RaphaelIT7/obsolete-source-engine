@@ -463,7 +463,7 @@ static void AddSurfacepropFile( const char *pFileName, IPhysicsSurfaceProps *pPr
 		// dimhotepus: Read the file to dynamic memory to prevent stack overflow.
 		CUtlBuffer buf( (intp)0, len + 1, CUtlBuffer::TEXT_BUFFER );
 		buf.EnsureCapacity( len + 1 );
-		const int read{ pFileSystem->ReadEx( buf.Base(), len + 1, len, file ) };
+		const int read{ static_cast<int>( pFileSystem->ReadEx( buf.Base(), len + 1, len, file ) ) };
 		if ( read != len )
 		{
 			Error( "Unable to read surface prop file '%s' (referenced by manifest file '%s')\n",

@@ -94,4 +94,4 @@
 	ignore = dirty
 [submodule "thirdparty/breakpad"]
 	path = thirdparty/breakpad
-	url = git@github.com:Source-Authors/breakpad.git
+	url = https://github.com/Source-Authors/breakpad.git
