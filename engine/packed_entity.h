@@ -111,7 +111,7 @@ public:
 	ClientClass	*m_pClientClass;	// Valid on the client
 		
 	int			m_nEntityIndex;		// Entity index.
-	int			m_ReferenceCount;	// reference count;
+	CInterlockedInt 	m_ReferenceCount;	// reference count;
 
 private:
 
@@ -163,7 +163,7 @@ inline void PackedEntity::FreeData()
 {
 	if ( m_pData )
 	{
-		free(m_pData);
+		g_pMemAlloc->Free(m_pData);
 		m_pData = NULL;
 	}
 }

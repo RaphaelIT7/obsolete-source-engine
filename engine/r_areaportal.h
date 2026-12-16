@@ -94,7 +94,7 @@ inline unsigned char R_IsAreaVisible( int area )
 	if ( area < 0 || area >= MAX_MAP_AREAS )
 		return 0;
 
-	return g_RenderAreaBits[area>>3] & (1 << (area&7));
+	return g_RenderAreaBits[area>>3] & GetBitForBitnum(area&7);
 }
 
 

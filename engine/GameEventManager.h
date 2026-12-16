@@ -155,6 +155,7 @@ protected:
 	CUtlVector<CGameEventCallback*>		m_Listeners;	// list of all registered listeners
 	CUtlSymbolTable						m_EventFiles;	// list of all loaded event files
 	CUtlVector<CUtlSymbol>				m_EventFileNames; 
+	CThreadFastMutex					m_mutex;		// lock this when modifying the event table
 
 	bool	m_bClientListenersChanged;	// true every time client changed listeners
 };

@@ -17,7 +17,7 @@
 #include "tier0/memdbgon.h"
 
 ConVar net_queued_packet_thread( "net_queued_packet_thread", "1", 0, "Use a high priority thread to send queued packets out instead of sending them each frame." );
-ConVar net_queue_trace( "net_queue_trace", "0", 0 );
+ConVar net_queue_trace( "net_queue_trace", "0", FCVAR_ACCESSIBLE_FROM_THREADS );
 
 class CQueuedPacketSender : public CThread, public IQueuedPacketSender
 {
@@ -95,6 +95,7 @@ bool CQueuedPacketSender::Start( unsigned nBytesStack )
 		// Ahhh the perfect cross-platformness of the threads library.
 #ifdef IS_WINDOWS_PC
 		SetPriority( THREAD_PRIORITY_HIGHEST );
+		ThreadSetDebugName( "CQueuedPacketSender" );
 #elif POSIX
 		//SetPriority( PRIORITY_MAX );
 #endif

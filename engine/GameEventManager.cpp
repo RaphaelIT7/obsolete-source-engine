@@ -140,6 +140,7 @@ void CGameEventManager::Shutdown()
 
 void CGameEventManager::Reset()
 {
+	AUTO_LOCK( m_mutex );
 	for (auto &e : m_GameEvents)
 	{
 		if ( e.keys )
@@ -210,6 +211,8 @@ void CGameEventManager::WriteEventList(SVC_GameEventList *msg)
 
 bool CGameEventManager::ParseEventList(SVC_GameEventList *msg)
 {
+	AUTO_LOCK( m_mutex );
+
 	// reset eventids to -1 first
 	for (auto &descriptor : m_GameEvents)
 	{
@@ -266,6 +269,9 @@ void CGameEventManager::WriteListenEventList(CLC_ListenEvents *msg)
 	// and know tell the server what events we want to listen to
 	for (auto &descriptor : m_GameEvents)
 	{
+		if ( descriptor.local )
+			continue; // event isn't networked
+
 		bool bHasClientListener = false;
 
 		for (auto *listener : descriptor.listeners)
@@ -302,6 +308,7 @@ IGameEvent *CGameEventManager::CreateEvent( const char *name, bool bForce )
 	if ( !name || !name[0] )
 		return NULL;
 
+	AUTO_LOCK( m_mutex );
 	CGameEventDescriptor *descriptor = GetEventDescriptor( name );
 
 	// check if this event name is known
@@ -321,8 +328,14 @@ IGameEvent *CGameEventManager::CreateEvent( const char *name, bool bForce )
 	return CreateEvent( descriptor );
 }
 
+ConVar display_game_events("display_game_events", "0", FCVAR_CHEAT );
 bool CGameEventManager::FireEvent( IGameEvent *event, bool bServerOnly )
 {
+	if( display_game_events.GetBool() )
+	{
+		Msg("Game Event Fired: %s\n", event->GetName() );
+	}
+
 	return FireEventIntern( event, bServerOnly, false );
 }
 
@@ -381,6 +394,7 @@ bool CGameEventManager::FireEventIntern( IGameEvent *event, bool bServerOnly, bo
 	if ( event == NULL )
 		return false;
 
+	AUTO_LOCK( m_mutex );
 	Assert( !(bServerOnly && bClientOnly) ); // it can't be both
 
 	VPROF_("CGameEventManager::FireEvent", 1, VPROF_BUDGETGROUP_OTHER_UNACCOUNTED, false, 
@@ -434,6 +448,10 @@ bool CGameEventManager::FireEventIntern( IGameEvent *event, bool bServerOnly, bo
 		if ( listener->m_nListenerType == CLIENTSTUB && (bServerOnly || bClientOnly) )
 			continue;
 
+		// if the event is local, don't tell clients about it
+		if ( listener->m_nListenerType == CLIENTSTUB && descriptor->local )
+			continue;
+
 		// TODO optimized the serialize event for clients, call only once and not per client
 
 		// fire event in this listener module
@@ -467,6 +485,7 @@ bool CGameEventManager::FireEventIntern( IGameEvent *event, bool bServerOnly, bo
 
 bool CGameEventManager::SerializeEvent( IGameEvent *event, bf_write* buf )
 {
+	AUTO_LOCK( m_mutex );
 	CGameEventDescriptor *descriptor = GetEventDescriptor( event );
 
 	Assert( descriptor );
@@ -517,6 +536,7 @@ bool CGameEventManager::SerializeEvent( IGameEvent *event, bf_write* buf )
 
 IGameEvent *CGameEventManager::UnserializeEvent( bf_read *buf)
 {
+	AUTO_LOCK( m_mutex );
 	char databuf[MAX_EVENT_BYTES];
 
 	// read event id
@@ -572,6 +592,7 @@ IGameEvent *CGameEventManager::UnserializeEvent( bf_read *buf)
 // returns true if this listener is listens to given event
 bool CGameEventManager::FindListener( IGameEventListener2 *listener, const char *name )
 {
+	AUTO_LOCK( m_mutex );
 	CGameEventDescriptor *pDescriptor = GetEventDescriptor( name );
 
 	if ( !pDescriptor )
@@ -603,6 +624,7 @@ CGameEventCallback* CGameEventManager::FindEventListener( void* pCallback )
 
 void CGameEventManager::RemoveListener(IGameEventListener2 *listener)
 {
+	AUTO_LOCK( m_mutex );
 	CGameEventCallback *pCallback = FindEventListener( listener );
 	if ( pCallback == NULL )
 	{
@@ -628,6 +650,7 @@ void CGameEventManager::RemoveListener(IGameEventListener2 *listener)
 
 int CGameEventManager::LoadEventsFromFile( const char * filename )
 {
+	AUTO_LOCK( m_mutex );
 	if ( UTL_INVAL_SYMBOL == m_EventFiles.Find( filename ) )
 	{
 		CUtlSymbol id = m_EventFiles.AddString( filename );
@@ -681,6 +704,8 @@ bool CGameEventManager::AddListener( IGameEventListener2 *listener, const char *
 	if ( !event )
 		return false;
 
+	AUTO_LOCK( m_mutex );
+
 	// look for the event descriptor
 	CGameEventDescriptor *descriptor = GetEventDescriptor( event );
 
@@ -697,6 +722,8 @@ bool CGameEventManager::AddListener( void *listener, CGameEventDescriptor *descr
 {
 	if ( !listener || !descriptor )
 		return false;	// bahh
+
+	AUTO_LOCK( m_mutex );
 
 	// check if we already know this listener
 	CGameEventCallback *pCallback = FindEventListener( listener );
@@ -735,6 +762,7 @@ bool CGameEventManager::RegisterEvent( KeyValues * event)
 	if ( event == NULL )
 		return false;
 
+	AUTO_LOCK( m_mutex );
 	if ( m_GameEvents.Count() == MAX_EVENT_NUMBER )
 	{
 		DevMsg( "CGameEventManager: couldn't register event '%s', limit reached (%i).\n",
@@ -843,6 +871,9 @@ CGameEventDescriptor *CGameEventManager::GetEventDescriptor(int eventid) // retu
 
 void CGameEventManager::FreeEvent( IGameEvent *event )
 {
+	// RaphaelIT7:
+	// Portal 2 has a AUTO_LOCK( m_mutex ); here though I don't see why?
+	// The CGameEvent deconstructor doesn't seem to do anything that could need it
 	if ( !event )
 		return;
 
@@ -868,6 +899,7 @@ bool CGameEventManager::AddListenerAll( void *listener, int nListenerType )
 	if ( !listener )
 		return false;
 
+	AUTO_LOCK( m_mutex );
 	for ( auto &descriptor : m_GameEvents )
 	{
 		AddListener( listener, &descriptor, nListenerType );
@@ -880,6 +912,7 @@ bool CGameEventManager::AddListenerAll( void *listener, int nListenerType )
 
 void CGameEventManager::RemoveListenerOld( void *listener)
 {
+	AUTO_LOCK( m_mutex );
 	CGameEventCallback *pCallback = FindEventListener( listener );
 
 	if ( pCallback == NULL )

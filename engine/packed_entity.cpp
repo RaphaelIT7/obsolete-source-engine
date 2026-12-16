@@ -57,7 +57,8 @@ bool PackedEntity::AllocAndCopyPadded( const void *pData, intp size )
 	intp nBytes = PAD_NUMBER( size, 4 );
 
 	// allocate the memory
-	m_pData = malloc( nBytes );
+	MEM_ALLOC_CREDIT();
+	m_pData = g_pMemAlloc->Alloc( nBytes );
 
 	if ( !m_pData )
 	{
