@@ -368,7 +368,7 @@ FORCEINLINE float VectorMaximum(const vec_t *v) = delete;
 
 [[nodiscard]] FORCEINLINE float XM_CALLCONV VectorMaximum(const Vector& v)
 {
-	return max( {v.x, v.y, v.z } );
+	return (std::max)( {v.x, v.y, v.z } );
 }
 
 FORCEINLINE void XM_CALLCONV VectorScale (const float* in, vec_t scale, float* out)
@@ -826,8 +826,8 @@ template <class T> [[nodiscard]] FORCEINLINE T AVG(T a, T b)
 [[nodiscard]] inline intp XM_CALLCONV ClampArrayBounds( intp n, uintp maxindex )
 {
 	// mask is 0 if less than 4096, 0xFFFFFFFF if greater than
-	const uintp inrangemask = std::numeric_limits<uintp>::max() + (static_cast<uintp>(n) > maxindex);
-	const uintp lessthan0mask = std::numeric_limits<uintp>::max() + (n >= 0);
+	const uintp inrangemask = (std::numeric_limits<uintp>::max)() + (static_cast<uintp>(n) > maxindex);
+	const uintp lessthan0mask = (std::numeric_limits<uintp>::max)() + (n >= 0);
 	
 	// If the result was valid, set the result, (otherwise sets zero)
 	intp result = (inrangemask & n);
@@ -1530,7 +1530,7 @@ inline void XM_CALLCONV GetBarycentricCoords2D(
 
 FORCEINLINE void XM_CALLCONV ColorClamp( Vector& color )
 {
-	float maxc = max( {color.x, color.y, color.z } );
+	float maxc = (std::max)( {color.x, color.y, color.z } );
 	if ( maxc > 1.0f )
 	{
 		float ooMax = 1.0f / maxc;

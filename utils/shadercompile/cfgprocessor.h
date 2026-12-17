@@ -56,9 +56,10 @@ struct CfgEntryInfo
 std::unique_ptr< CfgEntryInfo[] > ReadConfiguration( CUtlInplaceBuffer *in );
 
 // Working with combos
-using ComboHandle = struct
+struct ComboHandleTag
 {
-} *;
+};
+using ComboHandle = ComboHandleTag *;
 
 ComboHandle Combo_GetCombo( uint64_t command_no );
 ComboHandle Combo_GetNext( uint64_t &command_no, ComboHandle &rhCombo,

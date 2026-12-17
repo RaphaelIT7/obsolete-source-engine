@@ -114,7 +114,7 @@ void *StudioModel::operator new( size_t stAllocateBlock )
 }
 
 // dimhotepus: Ensure compiler doesn't drop memset.
-const volatile auto secureMemset = &memset;
+static const volatile auto secureMemset = &memset;
 
 void StudioModel::operator delete( void *pMem )
 {

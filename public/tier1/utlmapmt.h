@@ -76,7 +76,8 @@ public:
 	{
 		// Lock both maps to avoid race
 		AUTO_LOCK_WRITE(m_lock);
-		AUTO_LOCK_WRITE(static_cast<CUtlMapMT<K,T,I>&>(that).m_lock);
+		auto &thatLock = static_cast<CUtlMapMT<K,T,I>&>(that).m_lock;
+		AUTO_LOCK_WRITE(thatLock);
 		Base::Swap(that);
 	}
 

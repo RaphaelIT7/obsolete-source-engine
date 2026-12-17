@@ -377,11 +377,11 @@ class CHammerCmdLine : public CCommandLineInfo
 
 BEGIN_MESSAGE_MAP(CHammer, CWinApp)
 	//{{AFX_MSG_MAP(CHammer)
-	ON_COMMAND(ID_APP_ABOUT, OnAppAbout)
-	ON_COMMAND(ID_FILE_OPEN, OnFileOpen)
-	ON_COMMAND(ID_FILE_NEW, OnFileNew)
-	ON_COMMAND(ID_FILE_OPEN, CWinApp::OnFileOpen)
-	ON_COMMAND(ID_FILE_PRINT_SETUP, CWinApp::OnFilePrintSetup)
+	ON_COMMAND(ID_APP_ABOUT, &ThisClass::OnAppAbout)
+	ON_COMMAND(ID_FILE_OPEN, &ThisClass::OnFileOpen)
+	ON_COMMAND(ID_FILE_NEW, &ThisClass::OnFileNew)
+	ON_COMMAND(ID_FILE_OPEN, &CWinApp::OnFileOpen)
+	ON_COMMAND(ID_FILE_PRINT_SETUP, &CWinApp::OnFilePrintSetup)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
@@ -1592,7 +1592,7 @@ BOOL CAboutDlg::OnInitDialog(void)
 
 BEGIN_MESSAGE_MAP(CAboutDlg, CBaseDlg)
 	//{{AFX_MSG_MAP(CAboutDlg)
-	ON_BN_CLICKED(IDC_ORDER, OnOrder)
+	ON_BN_CLICKED(IDC_ORDER, &ThisClass::OnOrder)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 

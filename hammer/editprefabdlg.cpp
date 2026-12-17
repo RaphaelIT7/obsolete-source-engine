@@ -52,7 +52,7 @@ void CEditPrefabDlg::DoDataExchange(CDataExchange* pDX)
 
 BEGIN_MESSAGE_MAP(CEditPrefabDlg, CBaseDlg)
 	//{{AFX_MSG_MAP(CEditPrefabDlg)
-	ON_CBN_SELCHANGE(IDC_CREATEIN, OnSelchangeCreatein)
+	ON_CBN_SELCHANGE(IDC_CREATEIN, &ThisClass::OnSelchangeCreatein)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 

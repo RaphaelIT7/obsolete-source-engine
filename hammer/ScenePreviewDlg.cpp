@@ -20,7 +20,7 @@
 
 BEGIN_MESSAGE_MAP(CScenePreviewDlg, CBaseDlg)
 	//{{AFX_MSG_MAP(CScenePreviewDlg)
-	ON_BN_CLICKED(IDCANCEL, OnCancel)
+	ON_BN_CLICKED(IDCANCEL, &ThisClass::OnCancel)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 

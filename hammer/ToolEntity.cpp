@@ -66,7 +66,7 @@ static const char *g_pszClassName = "ValveEditor_EntityToolWnd";
 
 BEGIN_MESSAGE_MAP(CToolEntityMessageWnd, CBaseWnd)
 	//{{AFX_MSG_MAP(CToolMessageWnd)
-	ON_COMMAND(ID_CREATEOBJECT, OnCreateObject)
+	ON_COMMAND(ID_CREATEOBJECT, &ThisClass::OnCreateObject)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 

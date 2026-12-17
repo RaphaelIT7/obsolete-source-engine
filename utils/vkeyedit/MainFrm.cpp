@@ -27,7 +27,7 @@ BEGIN_MESSAGE_MAP( CMainFrame, CFrameWnd )
 	//    DO NOT EDIT what you see in these blocks of generated code !
 	ON_WM_CREATE()
 	ON_WM_DESTROY()
-	ON_MESSAGE( WM_DPICHANGED, OnDpiChanged )
+	ON_MESSAGE( WM_DPICHANGED, &ThisClass::OnDpiChanged )
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 

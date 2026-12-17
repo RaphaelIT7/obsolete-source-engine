@@ -1,0 +1,6 @@
+if (SE_PROJECT_phonemeextractor_ims_ENABLED)
+  include(${CMAKE_CURRENT_SOURCE_DIR}/phonemeextractor_ims.cmake)
+endif()
+if (SE_PROJECT_phonemeextractor_ENABLED)
+  include(${CMAKE_CURRENT_SOURCE_DIR}/phonemeextractor.cmake)
+endif()

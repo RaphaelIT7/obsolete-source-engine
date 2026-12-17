@@ -12,7 +12,7 @@ IMPLEMENT_DYNAMIC( CBaseDlg, CDialog )
 
 BEGIN_MESSAGE_MAP( CBaseDlg, CDialog )
 	ON_WM_DESTROY()
-	ON_MESSAGE( WM_DPICHANGED, OnDpiChanged )
+	ON_MESSAGE( WM_DPICHANGED, &ThisClass::OnDpiChanged )
 END_MESSAGE_MAP()
 
 CBaseDlg::CBaseDlg() :

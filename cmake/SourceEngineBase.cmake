@@ -1,0 +1,372 @@
+# Generated from the VPC base scripts (vpc_scripts/source_*_base.vpc) by the VPC -> CMake conversion.
+# Preprocessor definitions and include directories every project of a given kind gets on each
+# platform. Per-project additions live in each project's CMakeLists.txt.
+
+set(SE_BASE_WIN_STATIC_DEFINITIONS
+  VPC
+  NO_STEAM
+  WIN32
+  _WIN32
+  _LIB
+  _CRT_SECURE_NO_DEPRECATE
+  _CRT_NONSTDC_NO_DEPRECATE
+  COMPILER_MSVC
+  COMPILER_MSVC64
+  PLATFORM_64BITS
+  WIN64
+  _WIN64
+  BINK_VIDEO
+  AVI_VIDEO
+  WMV_VIDEO
+  DEV_BUILD
+  FRAME_POINTER_OMISSION_DISABLED
+  _XM_SSE3_INTRINSICS_
+  _XM_SSE4_INTRINSICS_
+  SOURCE1=1
+)
+set(SE_BASE_WIN_STATIC_DEFINITIONS_DEBUG
+  _DEBUG
+  DEBUG
+  _SCL_SECURE_NO_WARNINGS
+)
+set(SE_BASE_WIN_STATIC_DEFINITIONS_RELEASE
+  NDEBUG
+)
+set(SE_BASE_WIN_STATIC_INCLUDES
+  ${SE_ROOT_DIR}/common
+  ${SE_ROOT_DIR}/public
+  ${SE_ROOT_DIR}/public/tier0
+  ${SE_ROOT_DIR}/public/tier1
+  ${SE_ROOT_DIR}/thirdparty/DirectXMath/Inc
+)
+set(SE_BASE_WIN_STATIC_COMPILE_OPTIONS)
+set(SE_BASE_WIN_STATIC_LINK_OPTIONS)
+
+set(SE_BASE_WIN_SHARED_DEFINITIONS
+  VPC
+  NO_STEAM
+  WIN32
+  _WIN32
+  _WINDOWS
+  _USRDLL
+  _CRT_SECURE_NO_DEPRECATE
+  _CRT_NONSTDC_NO_DEPRECATE
+  COMPILER_MSVC
+  COMPILER_MSVC64
+  PLATFORM_64BITS
+  WIN64
+  _WIN64
+  BINK_VIDEO
+  AVI_VIDEO
+  WMV_VIDEO
+  DEV_BUILD
+  FRAME_POINTER_OMISSION_DISABLED
+  _XM_SSE3_INTRINSICS_
+  _XM_SSE4_INTRINSICS_
+  SOURCE1=1
+)
+set(SE_BASE_WIN_SHARED_DEFINITIONS_DEBUG
+  _DEBUG
+  DEBUG
+  _SCL_SECURE_NO_WARNINGS
+)
+set(SE_BASE_WIN_SHARED_DEFINITIONS_RELEASE
+  NDEBUG
+)
+set(SE_BASE_WIN_SHARED_INCLUDES
+  ${SE_ROOT_DIR}/common
+  ${SE_ROOT_DIR}/public
+  ${SE_ROOT_DIR}/public/tier0
+  ${SE_ROOT_DIR}/public/tier1
+  ${SE_ROOT_DIR}/thirdparty
+  ${SE_ROOT_DIR}/thirdparty/DirectXMath/Inc
+)
+set(SE_BASE_WIN_SHARED_COMPILE_OPTIONS)
+set(SE_BASE_WIN_SHARED_LINK_OPTIONS)
+
+set(SE_BASE_WIN_EXE_DEFINITIONS
+  VPC
+  NO_STEAM
+  WIN32
+  _WIN32
+  _WINDOWS
+  _CRT_SECURE_NO_DEPRECATE
+  _CRT_NONSTDC_NO_DEPRECATE
+  COMPILER_MSVC
+  COMPILER_MSVC64
+  PLATFORM_64BITS
+  WIN64
+  _WIN64
+  DEV_BUILD
+  FRAME_POINTER_OMISSION_DISABLED
+  SOURCE1=1
+)
+set(SE_BASE_WIN_EXE_DEFINITIONS_DEBUG
+  _DEBUG
+  DEBUG
+  _LIB
+  _SCL_SECURE_NO_WARNINGS
+)
+set(SE_BASE_WIN_EXE_DEFINITIONS_RELEASE
+  NDEBUG
+)
+set(SE_BASE_WIN_EXE_INCLUDES
+  ${SE_ROOT_DIR}/common
+  ${SE_ROOT_DIR}/public
+  ${SE_ROOT_DIR}/public/tier0
+  ${SE_ROOT_DIR}/public/tier1
+  ${SE_ROOT_DIR}/thirdparty
+  ${SE_ROOT_DIR}/thirdparty/DirectXMath/Inc
+  ${SE_ROOT_DIR}/utils/common
+)
+set(SE_BASE_WIN_EXE_COMPILE_OPTIONS)
+set(SE_BASE_WIN_EXE_LINK_OPTIONS)
+
+set(SE_BASE_LINUX_STATIC_DEFINITIONS
+  VPC
+  NO_STEAM
+  GNUC
+  POSIX
+  _LINUX
+  LINUX
+  PLATFORM_64BITS
+  _POSIX
+  BINK_VIDEO
+  GL_GLEXT_PROTOTYPES
+  DX_TO_GL_ABSTRACTION
+  USE_SDL
+  DEV_BUILD
+  FRAME_POINTER_OMISSION_DISABLED
+  _XM_SSE3_INTRINSICS_
+  _XM_SSE4_INTRINSICS_
+  SOURCE1=1
+  _LINUX=1
+  _POSIX=1
+  LINUX=1
+  POSIX=1
+)
+set(SE_BASE_LINUX_STATIC_DEFINITIONS_DEBUG
+  DEBUG
+  _DEBUG
+)
+set(SE_BASE_LINUX_STATIC_DEFINITIONS_RELEASE
+  NDEBUG
+)
+set(SE_BASE_LINUX_STATIC_INCLUDES
+  ${SE_ROOT_DIR}/common
+  ${SE_ROOT_DIR}/public
+  ${SE_ROOT_DIR}/public/tier0
+  ${SE_ROOT_DIR}/public/tier1
+  ${SE_ROOT_DIR}/common/posix
+  ${SE_ROOT_DIR}/thirdparty/DirectXMath/Inc
+  ${SE_ROOT_DIR}/thirdparty/SDL
+)
+set(SE_BASE_LINUX_STATIC_COMPILE_OPTIONS
+  -fno-strict-aliasing
+  -mcx16
+)
+set(SE_BASE_LINUX_STATIC_LINK_OPTIONS
+  -Wl,--wrap=__lxstat
+  -Wl,--wrap=__lxstat64
+  -Wl,--wrap=__xstat
+  -Wl,--wrap=__xstat64
+  -Wl,--wrap=access
+  -Wl,--wrap=chmod
+  -Wl,--wrap=chown
+  -Wl,--wrap=creat
+  -Wl,--wrap=fopen
+  -Wl,--wrap=fopen64
+  -Wl,--wrap=freopen
+  -Wl,--wrap=lchown
+  -Wl,--wrap=link
+  -Wl,--wrap=lstat
+  -Wl,--wrap=mkdir
+  -Wl,--wrap=mkfifo
+  -Wl,--wrap=mknod
+  -Wl,--wrap=mount
+  -Wl,--wrap=open
+  -Wl,--wrap=open64
+  -Wl,--wrap=opendir
+  -Wl,--wrap=realpath
+  -Wl,--wrap=rename
+  -Wl,--wrap=rmdir
+  -Wl,--wrap=scandir
+  -Wl,--wrap=stat
+  -Wl,--wrap=symlink
+  -Wl,--wrap=unlink
+  -Wl,--wrap=utime
+  -Wl,--wrap=utimes
+)
+
+set(SE_BASE_LINUX_SHARED_DEFINITIONS
+  VPC
+  NO_STEAM
+  GNUC
+  POSIX
+  _LINUX
+  LINUX
+  PLATFORM_64BITS
+  _POSIX
+  BINK_VIDEO
+  GL_GLEXT_PROTOTYPES
+  DX_TO_GL_ABSTRACTION
+  USE_SDL
+  DEV_BUILD
+  FRAME_POINTER_OMISSION_DISABLED
+  _XM_SSE3_INTRINSICS_
+  _XM_SSE4_INTRINSICS_
+  SOURCE1=1
+  _LINUX=1
+  _POSIX=1
+  LINUX=1
+  POSIX=1
+)
+set(SE_BASE_LINUX_SHARED_DEFINITIONS_DEBUG
+  DEBUG
+  _DEBUG
+)
+set(SE_BASE_LINUX_SHARED_DEFINITIONS_RELEASE
+  NDEBUG
+)
+set(SE_BASE_LINUX_SHARED_INCLUDES
+  ${SE_ROOT_DIR}/common
+  ${SE_ROOT_DIR}/public
+  ${SE_ROOT_DIR}/public/tier0
+  ${SE_ROOT_DIR}/public/tier1
+  ${SE_ROOT_DIR}/common/posix
+  ${SE_ROOT_DIR}/thirdparty/DirectXMath/Inc
+  ${SE_ROOT_DIR}/thirdparty/SDL
+)
+set(SE_BASE_LINUX_SHARED_COMPILE_OPTIONS)
+set(SE_BASE_LINUX_SHARED_LINK_OPTIONS)
+
+set(SE_BASE_LINUX_EXE_DEFINITIONS
+  VPC
+  NO_STEAM
+  GNUC
+  POSIX
+  _LINUX
+  LINUX
+  PLATFORM_64BITS
+  _POSIX
+  DEV_BUILD
+  FRAME_POINTER_OMISSION_DISABLED
+  SOURCE1=1
+  _LINUX=1
+  _POSIX=1
+  LINUX=1
+  POSIX=1
+)
+set(SE_BASE_LINUX_EXE_DEFINITIONS_DEBUG
+  DEBUG
+  _DEBUG
+)
+set(SE_BASE_LINUX_EXE_DEFINITIONS_RELEASE
+  NDEBUG
+)
+set(SE_BASE_LINUX_EXE_INCLUDES
+  ${SE_ROOT_DIR}/common
+  ${SE_ROOT_DIR}/public
+  ${SE_ROOT_DIR}/public/tier0
+  ${SE_ROOT_DIR}/public/tier1
+  ${SE_ROOT_DIR}/common/posix
+  ${SE_ROOT_DIR}/thirdparty/DirectXMath/Inc
+)
+set(SE_BASE_LINUX_EXE_COMPILE_OPTIONS
+  -fno-strict-aliasing
+  -mcx16
+)
+set(SE_BASE_LINUX_EXE_LINK_OPTIONS
+  -Wl,--as-needed
+  -Wl,--no-as-needed
+  -ltcmalloc_minimal
+)
+
+set(SE_BASE_MAC_STATIC_DEFINITIONS
+  VPC
+  NO_STEAM
+  GNUC
+  POSIX
+  _OSX
+  OSX
+  _DARWIN_UNLIMITED_SELECT
+  FD_SETSIZE=10240
+  OVERRIDE_V_DEFINES
+  _POSIX
+  PLATFORM_64BITS
+  QUICKTIME_VIDEO
+  FORCE_QUICKTIME
+  GL_GLEXT_PROTOTYPES
+  DX_TO_GL_ABSTRACTION
+  USE_SDL
+  DEV_BUILD
+  FRAME_POINTER_OMISSION_DISABLED
+  _XM_SSE3_INTRINSICS_
+  _XM_SSE4_INTRINSICS_
+  SOURCE1=1
+  _POSIX=1
+)
+set(SE_BASE_MAC_STATIC_DEFINITIONS_DEBUG
+  DEBUG
+  _DEBUG
+)
+set(SE_BASE_MAC_STATIC_DEFINITIONS_RELEASE
+  NDEBUG
+)
+set(SE_BASE_MAC_STATIC_INCLUDES
+  ${SE_ROOT_DIR}/common
+  ${SE_ROOT_DIR}/public
+  ${SE_ROOT_DIR}/public/tier0
+  ${SE_ROOT_DIR}/public/tier1
+  ${SE_ROOT_DIR}/common/posix
+  ${SE_ROOT_DIR}/thirdparty/DirectXMath/Inc
+  ${SE_ROOT_DIR}/thirdparty/SDL
+)
+set(SE_BASE_MAC_STATIC_COMPILE_OPTIONS)
+set(SE_BASE_MAC_STATIC_LINK_OPTIONS)
+
+set(SE_BASE_MAC_SHARED_DEFINITIONS
+  VPC
+  NO_STEAM
+  GNUC
+  POSIX
+  _OSX
+  OSX
+  _DARWIN_UNLIMITED_SELECT
+  FD_SETSIZE=10240
+  OVERRIDE_V_DEFINES
+  _POSIX
+  PLATFORM_64BITS
+  QUICKTIME_VIDEO
+  FORCE_QUICKTIME
+  GL_GLEXT_PROTOTYPES
+  DX_TO_GL_ABSTRACTION
+  USE_SDL
+  DEV_BUILD
+  FRAME_POINTER_OMISSION_DISABLED
+  _XM_SSE3_INTRINSICS_
+  _XM_SSE4_INTRINSICS_
+  SOURCE1=1
+  _POSIX=1
+)
+set(SE_BASE_MAC_SHARED_DEFINITIONS_DEBUG
+  DEBUG
+  _DEBUG
+)
+set(SE_BASE_MAC_SHARED_DEFINITIONS_RELEASE
+  NDEBUG
+)
+set(SE_BASE_MAC_SHARED_INCLUDES
+  ${SE_ROOT_DIR}/common
+  ${SE_ROOT_DIR}/public
+  ${SE_ROOT_DIR}/public/tier0
+  ${SE_ROOT_DIR}/public/tier1
+  ${SE_ROOT_DIR}/common/posix
+  ${SE_ROOT_DIR}/thirdparty/DirectXMath/Inc
+  ${SE_ROOT_DIR}/thirdparty/SDL
+)
+set(SE_BASE_MAC_SHARED_COMPILE_OPTIONS
+  -fno-strict-aliasing
+  -mcx16
+)
+set(SE_BASE_MAC_SHARED_LINK_OPTIONS)

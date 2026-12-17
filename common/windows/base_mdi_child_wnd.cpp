@@ -13,7 +13,7 @@ IMPLEMENT_DYNCREATE( CBaseMDIChildWnd, CMDIChildWnd )
 BEGIN_MESSAGE_MAP( CBaseMDIChildWnd, CMDIChildWnd )
 	ON_WM_CREATE()
 	ON_WM_DESTROY()
-	ON_MESSAGE( WM_DPICHANGED, OnDpiChanged )
+	ON_MESSAGE( WM_DPICHANGED, &ThisClass::OnDpiChanged )
 END_MESSAGE_MAP()
 
 CBaseMDIChildWnd::CBaseMDIChildWnd() = default;

@@ -148,7 +148,7 @@ private:
 #ifndef WIN32
 	static constexpr char kRelaunchFilePath[18] = { "/tmp/hl2_relaunch" };
 #else
-	static constexpr HKEY kHKEY_CURRENT_USER{
+	static inline const HKEY kHKEY_CURRENT_USER{
 		( (HKEY)(ULONG_PTR)( (long)0x80000001 ) )
 	};
 	static constexpr long kERROR_SUCCESS{ 0L };

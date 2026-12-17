@@ -100,7 +100,7 @@ static void AddEmitSurfaceLights( const Vector &vStart, Vector (&lightBoxColor)[
 		if ( ratio == 0 )
 			continue;
 
-		static_assert(ssize(lightBoxColor) == ssize(g_BoxDirections));
+		static_assert(ssize(g_BoxDirections) == 6);
 		for ( int i = 0; i < ssize(lightBoxColor); i++ )
 		{
 			float t = DotProduct( g_BoxDirections[i], vDeltaNorm );
@@ -135,7 +135,7 @@ static void ComputeAmbientFromSphericalSamples( int iThread, const Vector &vStar
 	}
 
 	// accumulate samples into radiant box
-	static_assert(ssize(lightBoxColor) == ssize(g_BoxDirections));
+	static_assert(ssize(g_BoxDirections) == 6);
 	for ( intp j = ssize(lightBoxColor); --j >= 0; )
 	{
 		float t = 0;
@@ -308,7 +308,7 @@ static void AddSampleToList( CUtlVector<ambientsample_t> &list, const Vector &sa
 	intp index = list.AddToTail();
 	list[index].pos = samplePosition;
 
-	static_assert(ssize(pCube) == 6);
+	static_assert(static_cast<intp>(std::extent_v<std::remove_reference_t<decltype(pCube)>>) == 6);
 	static_assert(sizeof(ambientsample_t::cube) == 6 * sizeof(Vector));
 	for ( intp i = 0; i < ssize(pCube); i++ )
 	{
@@ -378,7 +378,7 @@ static void AddSampleToList( CUtlVector<ambientsample_t> &list, const Vector &sa
 [[nodiscard]] static int CubeDeltaGammaSpace( Vector (&pCube0)[6], Vector (&pCube1)[6] )
 {
 	int maxDelta = 0;
-	static_assert(ssize(pCube0) == ssize(pCube1));
+	static_assert(static_cast<intp>(std::extent_v<std::remove_reference_t<decltype(pCube0)>>) == static_cast<intp>(std::extent_v<std::remove_reference_t<decltype(pCube1)>>));
 	// do this comparison in gamma space to try and get a perceptual basis for the compare
 	for ( int i = 0; i < ssize(pCube0); i++ )
 	{

@@ -51,7 +51,7 @@ static const char *g_pszClassName = "ValveEditor_BlockToolWnd";
 
 BEGIN_MESSAGE_MAP(CToolBlockMessageWnd, CBaseWnd)
 	//{{AFX_MSG_MAP(CToolMessageWnd)
-	ON_COMMAND(ID_CREATEOBJECT, OnCreateObject)
+	ON_COMMAND(ID_CREATEOBJECT, &ThisClass::OnCreateObject)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 

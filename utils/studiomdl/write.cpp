@@ -1741,12 +1741,12 @@ static void WriteBoneTransforms( studiohdr2_t *phdr, mstudiobone_t *pBone )
 		pLinearBone->numbones = g_numbones;
 
 #define WRITE_BONE_BLOCK( type, srcfield, dest, destindex ) \
-		type *##dest = (type *)pData; \
-		pLinearBone->##destindex = pData - (byte *)pLinearBone; \
-		pData += g_numbones * sizeof( *##dest ); \
+		type *dest = (type *)pData; \
+		pLinearBone->destindex = pData - (byte *)pLinearBone; \
+		pData += g_numbones * sizeof( *dest ); \
 		ALIGN4( pData ); \
 		for ( int i = 0; i < g_numbones; i++) \
-			dest##[i] = pBone[i].##srcfield;
+			dest[i] = pBone[i].srcfield;
 
 		WRITE_BONE_BLOCK( int, flags, pFlags, flagsindex );
 		WRITE_BONE_BLOCK( int, parent, pParent, parentindex );

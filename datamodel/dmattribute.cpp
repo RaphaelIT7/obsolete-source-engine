@@ -2318,6 +2318,22 @@ template<> void CDmAttribute::CopyData( const DmElementHandle_t& value )
 	g_pDataModelImp->OnElementReferenceAdded( value, this );
 }
 
+// GetValue<T> in dmattribute.h is inline and needs these from other libs.
+// MSVC keeps the implicit ones around, clang doesnt
+#define INSTANTIATE_ATTRIBUTE_GETTERS( _type ) \
+	template bool CDmAttribute::IsTypeConvertable< _type >() const; \
+	template void CDmAttribute::CopyDataOut< _type >( _type& value ) const;
+
+INSTANTIATE_ATTRIBUTE_GETTERS( DmElementHandle_t )
+INSTANTIATE_ATTRIBUTE_GETTERS( CUtlString )
+INSTANTIATE_ATTRIBUTE_GETTERS( CUtlBinaryBlock )
+INSTANTIATE_ATTRIBUTE_GETTERS( DmObjectId_t )
+INSTANTIATE_ATTRIBUTE_GETTERS( Color )
+INSTANTIATE_ATTRIBUTE_GETTERS( Vector2D )
+INSTANTIATE_ATTRIBUTE_GETTERS( Vector )
+INSTANTIATE_ATTRIBUTE_GETTERS( Vector4D )
+INSTANTIATE_ATTRIBUTE_GETTERS( VMatrix )
+
 
 //-----------------------------------------------------------------------------
 // Should we be allowed to modify the attribute data?

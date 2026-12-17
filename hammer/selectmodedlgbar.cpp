@@ -17,12 +17,12 @@
 
 BEGIN_MESSAGE_MAP(CSelectModeDlgBar, CHammerBar)
 	//{{AFX_MSG_MAP(CSelectModeDlgBar)
-	ON_BN_CLICKED(IDC_GROUPS, OnGroups)
-	ON_BN_CLICKED(IDC_OBJECTS, OnObjects)
-	ON_BN_CLICKED(IDC_SOLIDS, OnSolids)
-	ON_UPDATE_COMMAND_UI(IDC_GROUPS, UpdateControlGroups)
-	ON_UPDATE_COMMAND_UI(IDC_OBJECTS, UpdateControlObjects)
-	ON_UPDATE_COMMAND_UI(IDC_SOLIDS, UpdateControlSolids)
+	ON_BN_CLICKED(IDC_GROUPS, &ThisClass::OnGroups)
+	ON_BN_CLICKED(IDC_OBJECTS, &ThisClass::OnObjects)
+	ON_BN_CLICKED(IDC_SOLIDS, &ThisClass::OnSolids)
+	ON_UPDATE_COMMAND_UI(IDC_GROUPS, &ThisClass::UpdateControlGroups)
+	ON_UPDATE_COMMAND_UI(IDC_OBJECTS, &ThisClass::UpdateControlObjects)
+	ON_UPDATE_COMMAND_UI(IDC_SOLIDS, &ThisClass::UpdateControlSolids)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 

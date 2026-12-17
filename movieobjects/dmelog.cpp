@@ -774,17 +774,6 @@ IMPLEMENT_ELEMENT_FACTORY_SPECIALIZATION( DmeStringLogLayer,		CDmeStringLogLayer
 //-----------------------------------------------------------------------------
 // explicit template instantiation
 //-----------------------------------------------------------------------------
-template class CDmeTypedLogLayer<int>;
-template class CDmeTypedLogLayer<float>;
-template class CDmeTypedLogLayer<bool>;
-template class CDmeTypedLogLayer<Color>;
-template class CDmeTypedLogLayer<Vector2D>;
-template class CDmeTypedLogLayer<Vector>;
-template class CDmeTypedLogLayer<Vector4D>;
-template class CDmeTypedLogLayer<QAngle>;
-template class CDmeTypedLogLayer<Quaternion>;
-template class CDmeTypedLogLayer<VMatrix>;
-template class CDmeTypedLogLayer<CUtlString>;
 
 
 IMPLEMENT_ABSTRACT_ELEMENT( DmeCurveInfo,			CDmeCurveInfo );
@@ -804,17 +793,6 @@ IMPLEMENT_ELEMENT_FACTORY_SPECIALIZATION( DmeStringCurveInfo,		CDmeStringCurveIn
 //-----------------------------------------------------------------------------
 // explicit template instantiation
 //-----------------------------------------------------------------------------
-template class CDmeTypedCurveInfo<int>;
-template class CDmeTypedCurveInfo<float>;
-template class CDmeTypedCurveInfo<bool>;
-template class CDmeTypedCurveInfo<Color>;
-template class CDmeTypedCurveInfo<Vector2D>;
-template class CDmeTypedCurveInfo<Vector>;
-template class CDmeTypedCurveInfo<Vector4D>;
-template class CDmeTypedCurveInfo<QAngle>;
-template class CDmeTypedCurveInfo<Quaternion>;
-template class CDmeTypedCurveInfo<VMatrix>;
-template class CDmeTypedCurveInfo<CUtlString>;
 
 
 //-----------------------------------------------------------------------------
@@ -838,17 +816,6 @@ IMPLEMENT_ELEMENT_FACTORY_SPECIALIZATION( DmeStringLog,		CDmeStringLog );
 //-----------------------------------------------------------------------------
 // explicit template instantiation
 //-----------------------------------------------------------------------------
-template class CDmeTypedLog<int>;
-template class CDmeTypedLog<float>;
-template class CDmeTypedLog<bool>;
-template class CDmeTypedLog<Color>;
-template class CDmeTypedLog<Vector2D>;
-template class CDmeTypedLog<Vector>;
-template class CDmeTypedLog<Vector4D>;
-template class CDmeTypedLog<QAngle>;
-template class CDmeTypedLog<Quaternion>;
-template class CDmeTypedLog<VMatrix>;
-template class CDmeTypedLog<CUtlString>;
 
 
 //-----------------------------------------------------------------------------
@@ -6177,3 +6144,42 @@ void RotateOrientationLog( CDmeQuaternionLogLayer *pOrientationLog, const matrix
 		pOrientationLog->SetKeyValue( i, q );
 	}
 }
+
+
+//-----------------------------------------------------------------------------
+// explicit template instantiation
+// at the end, clang only instantiates members defined above this
+//-----------------------------------------------------------------------------
+template class CDmeTypedLogLayer<int>;
+template class CDmeTypedLogLayer<float>;
+template class CDmeTypedLogLayer<bool>;
+template class CDmeTypedLogLayer<Color>;
+template class CDmeTypedLogLayer<Vector2D>;
+template class CDmeTypedLogLayer<Vector>;
+template class CDmeTypedLogLayer<Vector4D>;
+template class CDmeTypedLogLayer<QAngle>;
+template class CDmeTypedLogLayer<Quaternion>;
+template class CDmeTypedLogLayer<VMatrix>;
+template class CDmeTypedLogLayer<CUtlString>;
+template class CDmeTypedCurveInfo<int>;
+template class CDmeTypedCurveInfo<float>;
+template class CDmeTypedCurveInfo<bool>;
+template class CDmeTypedCurveInfo<Color>;
+template class CDmeTypedCurveInfo<Vector2D>;
+template class CDmeTypedCurveInfo<Vector>;
+template class CDmeTypedCurveInfo<Vector4D>;
+template class CDmeTypedCurveInfo<QAngle>;
+template class CDmeTypedCurveInfo<Quaternion>;
+template class CDmeTypedCurveInfo<VMatrix>;
+template class CDmeTypedCurveInfo<CUtlString>;
+template class CDmeTypedLog<int>;
+template class CDmeTypedLog<float>;
+template class CDmeTypedLog<bool>;
+template class CDmeTypedLog<Color>;
+template class CDmeTypedLog<Vector2D>;
+template class CDmeTypedLog<Vector>;
+template class CDmeTypedLog<Vector4D>;
+template class CDmeTypedLog<QAngle>;
+template class CDmeTypedLog<Quaternion>;
+template class CDmeTypedLog<VMatrix>;
+template class CDmeTypedLog<CUtlString>;

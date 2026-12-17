@@ -53,7 +53,7 @@ static const char *g_pszClassName = "ValveEditor_PointHandleToolWnd";
 
 BEGIN_MESSAGE_MAP(CToolPointHandleMsgWnd, CBaseWnd)
 	//{{AFX_MSG_MAP(CToolPointHandleMsgWnd)
-	ON_COMMAND(ID_CENTER_ON_ENTITY, OnCenter)
+	ON_COMMAND(ID_CENTER_ON_ENTITY, &ThisClass::OnCenter)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 

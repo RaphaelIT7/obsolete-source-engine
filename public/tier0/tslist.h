@@ -39,7 +39,7 @@ static_assert( sizeof( int128 ) == 16, "int128 must be 16 bytes: it is the unit 
 // dimhotepus: Drop duplicated ThreadInterlockedAssignIf128.
 namespace tslist_detail
 {
-#if defined( __GCC_HAVE_SYNC_COMPARE_AND_SWAP_16 )
+#if defined( __GCC_HAVE_SYNC_COMPARE_AND_SWAP_16 ) && !defined( _MSC_VER )
 	inline bool AssignIf128( int128 volatile *pDest, const int128 &value, const int128 &comparand )
 	{
 		return __sync_bool_compare_and_swap( pDest, comparand, value );
@@ -252,8 +252,8 @@ static_assert( sizeof( TSLHead_t::Value_t::Sequence ) == 4, "64-bit: 32-bit ABA 
 // snapshot simply fails the CAS, which then returns the current value - and the CAS is
 // inline. Same algorithm and ABA protection; measured ~11% faster per push/pop (x86-64).
 // The storage stays std::atomic<TSLHead_t> (same layout, AccessUnprotected() unchanged).
-// MSVC keeps the std::atomic path.
-#if ( defined( __GNUC__ ) || defined( __clang__ ) ) && \
+// MSVC keeps the std::atomic path. clang-cl too, int128 is __m128i there
+#if ( defined( __GNUC__ ) || defined( __clang__ ) ) && !defined( _MSC_VER ) && \
 	( ( defined( PLATFORM_64BITS ) && defined( __GCC_HAVE_SYNC_COMPARE_AND_SWAP_16 ) ) || \
 	  ( !defined( PLATFORM_64BITS ) && defined( __GCC_HAVE_SYNC_COMPARE_AND_SWAP_8 ) ) )
 #define TSLIST_INLINE_HEAD_CAS 1

@@ -25,12 +25,12 @@ IMPLEMENT_DYNCREATE( CVkeyeditView, CTreeView )
 
 BEGIN_MESSAGE_MAP( CVkeyeditView, CTreeView )
 	//{{AFX_MSG_MAP(CVkeyeditView)
-	ON_NOTIFY_REFLECT( TVN_SELCHANGED, OnSelchanged )
+	ON_NOTIFY_REFLECT( TVN_SELCHANGED, &ThisClass::OnSelchanged )
 	//}}AFX_MSG_MAP
 	// Standard printing commands
-	ON_COMMAND( ID_FILE_PRINT, CTreeView::OnFilePrint )
-	ON_COMMAND( ID_FILE_PRINT_DIRECT, CTreeView::OnFilePrint )
-	ON_COMMAND( ID_FILE_PRINT_PREVIEW, CTreeView::OnFilePrintPreview )
+	ON_COMMAND( ID_FILE_PRINT, &CTreeView::OnFilePrint )
+	ON_COMMAND( ID_FILE_PRINT_DIRECT, &CTreeView::OnFilePrint )
+	ON_COMMAND( ID_FILE_PRINT_PREVIEW, &CTreeView::OnFilePrintPreview )
 END_MESSAGE_MAP()
 
 /////////////////////////////////////////////////////////////////////////////

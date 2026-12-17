@@ -1659,7 +1659,7 @@ void CHlmvIpcServer::AppendCommand( char *pszCommand )
 char * CHlmvIpcServer::GetCommand()
 {
 	AUTO_LOCK( m_mtx );
-	return m_lstCommands.Count() ? m_lstCommands[0] : "";
+	return m_lstCommands.Count() ? m_lstCommands[0] : const_cast<char *>( "" );
 }
 
 void CHlmvIpcServer::PopCommand()

@@ -17,6 +17,10 @@ file a new issue.
   * [Official binary platforms and toolchains](#official-binary-platforms-and-toolchains)
 * [Building Obsoletium on supported platforms](#building-obsoletium-on-supported-platforms)
   * [Prerequisites](#prerequisites)
+  * [CMake](#cmake)
+    * [CMake options](#cmake-options)
+    * [Linux and macOS](#linux-and-macos)
+    * [Adding or changing projects](#adding-or-changing-projects)
   * [Windows](#windows)
     * [Windows Prerequisites](#windows-prerequisites)
     * [How to build games](#how-to-build-games)
@@ -116,6 +120,79 @@ Binaries at <https://github.com/Source-Authors/Obsoletium/releases> are produced
 ### Prerequisites
 
 To run the games you need to _own_ ones. Check Steam store pages for Half-Life 2, Half-Life 2 Episode 1/2 or Portal and buy them. **Note you need ```steam_legacy``` branch for Half-Life 2 and episodes, as [`20th Anniversary Update`](https://www.half-life.com/en/halflife2/20th) not supported *yet***.
+
+### CMake
+
+CMake with Clang is the main build. VPC (the `create_*.bat` scripts below) still works and is kept
+separately, the two don't depend on each other.
+
+Windows needs the same thirdparty libraries as VPC, so run `build_game_thirdparty.bat x64` once from a
+`x64 Native Tools Command Prompt for VS2022` first. You also need
+[LLVM](https://github.com/llvm/llvm-project/releases) (clang-cl, lld-link) in `PATH`.
+
+From the `x64 Native Tools Command Prompt for VS2022`:
+
+```bat
+cmake --preset windows-clang
+cmake --build --preset windows-clang-release
+```
+
+Binaries land in `..\game` like they do with VPC (`..\game\bin\x64`, `..\game\hl2\bin\x64`,
+`..\game\hl2_win64.exe`). The build tree is `out\windows-clang`.
+
+Other presets: `windows-msvc` (cl.exe), `linux-clang`, `macos-clang`. Each has `-debug` and `-release`
+build presets.
+
+To use the build in Visual Studio or VS Code, open the folder and pick the `windows-clang` preset, both
+read `CMakePresets.json`.
+
+#### CMake options
+
+| Option | Default | What it does |
+| ------ | ------- | ------------ |
+| `SE_GROUPS` | `game` | VPC groups to build, from `vpc_scripts/groups.vgc`. `game`, `hammer`, `ShaderCompile`, `dedicated`, `everything`, ... Anything they link against is pulled in. |
+| `SE_GAMES` | `hl2` | Games to build client/server for. Any of `hl2;episodic;hl2mp;portal;lostcoast`. |
+| `SE_PROJECTS` | | Extra projects on top of the groups, e.g. `vbsp;vvis_dll`. |
+| `SE_GAME_DIR` | `../game` | Where binaries get published. |
+| `SE_USE_PCH` | `ON` | Precompiled headers, same files as VPC. |
+| `SE_ENABLE_LTO` | `OFF` | LTO for Release, VPC's `/define:LTCG`. |
+| `SE_WARNINGS_AS_ERRORS` | `OFF` | |
+| `SE_RUN_NEWDAT` | `ON` | Writes `<exe>.md5` with `newdat` after linking, like VPC. |
+
+Everything:
+
+```bat
+cmake --preset windows-clang "-DSE_GROUPS=game;hammer;ShaderCompile;everything" "-DSE_GAMES=hl2;episodic;hl2mp;portal;lostcoast"
+```
+
+A single project and what it needs: `cmake --build --preset windows-clang-release --target engine`.
+
+Hammer, qc_eyes and filesystemopendialog link against static MFC (`nafxcw.lib`), so they need the
+`C++ MFC for latest build tools` Visual Studio component, same as with VPC.
+
+Some projects in the `everything` group don't build with VPC either (missing `resource.h` / `resources\app.ico`,
+missing `p4lib`, `CIPAddr` in vmpi, old APIs in some unit tests and tools). They fail the same way with
+CMake, the `game`, `hammer` and `ShaderCompile` groups build.
+
+#### Linux and macOS
+
+The CMake files carry the Linux and macOS file lists, defines and libraries from the VPC scripts, but
+those platforms aren't built or tested yet. Thirdparty libraries are expected where the VPC makefiles
+expect them (`thirdparty/*/out`, `lib/public/linux64`, `lib/common/linux64`, ...).
+
+#### Adding or changing projects
+
+* Every project has a `CMakeLists.txt` next to its `.vpc` (or `<project>.cmake` when a folder has several,
+  `game/client` and `game/server` share `client_base.cmake` / `server_base.cmake` across games).
+  Projects inside the `ivp` submodule keep theirs in `cmake/projects/ivp`.
+* `se_add_static_library`, `se_add_shared_library` and `se_add_executable` from `cmake/SourceEngine.cmake`
+  apply what `vpc_scripts/source_*_base.vpc` does. Project files only list their own sources, defines,
+  include dirs and libraries.
+* `cmake/SourceEngineBase.cmake` has the base defines per platform and project kind.
+* `cmake/SourceEngineProjects.cmake` registers every project (folder, platforms, dependencies) and the
+  VPC groups. Add new projects there.
+* VPC files aren't read by CMake. Changes to `.vpc` files have to be made in the CMake files too (and the
+  other way round) to keep both builds working.
 
 ### Windows
 

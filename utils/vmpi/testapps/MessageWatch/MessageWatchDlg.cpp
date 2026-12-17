@@ -77,12 +77,12 @@ void CMessageWatchDlg::DoDataExchange( CDataExchange *pDX )
 
 BEGIN_MESSAGE_MAP( CMessageWatchDlg, CDialog )
 	//{{AFX_MSG_MAP(CMessageWatchDlg)
-	ON_MESSAGE( WM_STARTIDLE, OnStartIdle )
+	ON_MESSAGE( WM_STARTIDLE, &ThisClass::OnStartIdle )
 	ON_WM_PAINT()
 	ON_WM_QUERYDRAGICON()
-	ON_LBN_DBLCLK( IDC_MACHINES, OnDblclkMachines )
-	ON_BN_CLICKED( IDSHOWALL, OnShowall )
-	ON_BN_CLICKED( IDHIDEALL, OnHideall )
+	ON_LBN_DBLCLK( IDC_MACHINES, &ThisClass::OnDblclkMachines )
+	ON_BN_CLICKED( IDSHOWALL, &ThisClass::OnShowall )
+	ON_BN_CLICKED( IDHIDEALL, &ThisClass::OnHideall )
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 

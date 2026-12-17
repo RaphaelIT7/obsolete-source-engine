@@ -43,10 +43,10 @@ void CMapDiffDlg::DoDataExchange(CDataExchange* pDX)
 
 
 BEGIN_MESSAGE_MAP(CMapDiffDlg, CBaseDlg)
-	ON_BN_CLICKED(IDC_SIMILARCHECK, OnBnClickedSimilarcheck)
-	ON_BN_CLICKED(IDC_MAPBROWSE, OnBnClickedMapbrowse)
-	ON_BN_CLICKED(IDOK, OnBnClickedOk)
-	ON_BN_CLICKED(IDCANCEL, OnBnClickedCancel)
+	ON_BN_CLICKED(IDC_SIMILARCHECK, &ThisClass::OnBnClickedSimilarcheck)
+	ON_BN_CLICKED(IDC_MAPBROWSE, &ThisClass::OnBnClickedMapbrowse)
+	ON_BN_CLICKED(IDOK, &ThisClass::OnBnClickedOk)
+	ON_BN_CLICKED(IDCANCEL, &ThisClass::OnBnClickedCancel)
 	ON_WM_DESTROY()
 END_MESSAGE_MAP()
 

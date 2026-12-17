@@ -165,7 +165,7 @@ class CClassMemoryPoolMT : private CClassMemoryPool< T >
 {
 public:
 	// dimhotepus: Alignment should derive from class.
-	CClassMemoryPoolMT( intp numElements, int growMode = GROW_FAST, unsigned short nAlignment = alignof(T) ) :
+	CClassMemoryPoolMT( intp numElements, int growMode = CUtlMemoryPool::GROW_FAST, unsigned short nAlignment = alignof(T) ) :
 		CClassMemoryPool<T>( numElements, growMode, nAlignment ) {
 			#ifdef PLATFORM_64BITS 
 				COMPILE_TIME_ASSERT( sizeof(CUtlMemoryPool) == 96 );
@@ -174,11 +174,11 @@ public:
 			#endif
 		}
 
-	[[nodiscard]] T*		Alloc() { AUTO_LOCK(m_lock); return CClassMemoryPool::Alloc(); };
-	[[nodiscard]] T*		AllocZero() { AUTO_LOCK(m_lock); return CClassMemoryPool::AllocZero(); };
-	void	Free( T *pMem ) { AUTO_LOCK(m_lock); CClassMemoryPool::Free( pMem ); };
+	[[nodiscard]] T*		Alloc() { AUTO_LOCK(m_lock); return CClassMemoryPool<T>::Alloc(); };
+	[[nodiscard]] T*		AllocZero() { AUTO_LOCK(m_lock); return CClassMemoryPool<T>::AllocZero(); };
+	void	Free( T *pMem ) { AUTO_LOCK(m_lock); CClassMemoryPool<T>::Free( pMem ); };
 
-	void	Clear() { AUTO_LOCK(m_lock); CClassMemoryPool::Clear(); };
+	void	Clear() { AUTO_LOCK(m_lock); CClassMemoryPool<T>::Clear(); };
 
 private:
 	CThreadMutex m_lock;

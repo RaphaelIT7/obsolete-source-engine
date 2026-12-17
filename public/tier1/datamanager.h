@@ -151,7 +151,7 @@ public:
 			return StoragePointer(pLock)->GetData();
 		}
 
-		return nullptr;
+		return LOCK_TYPE();
 	}
 
 	// Use GetData() to translate pointer to LOCK_TYPE
@@ -162,7 +162,7 @@ public:
 		{
 			return StoragePointer(pLock)->GetData();
 		}
-		return nullptr;
+		return LOCK_TYPE();
 	}
 
 	// Use GetData() to translate pointer to LOCK_TYPE
@@ -174,7 +174,7 @@ public:
 		{
 			return StoragePointer(pLock)->GetData();
 		}
-		return nullptr;
+		return LOCK_TYPE();
 	}
 
 	// Wrapper to match implementation of allocation with typed storage & alloc params.

@@ -685,11 +685,11 @@ void CLightingPreviewThread::CalculateForLightTask( int nLineMask, int nLineMatc
 						for(int c=0;c<4;c++)					// !!speed!! use sse logic ops here
 						{
 							if ( (r_rslt.HitIds[c] != -1) &&
-								 (r_rslt.HitDistance.m128_f32[c] < len.m128_f32[c] ) )
+								 (SubFloat( r_rslt.HitDistance, c ) < SubFloat( len, c ) ) )
 							{
-								l_add.x.m128_f32[c]=0.0;
-								l_add.y.m128_f32[c]=0.0;
-								l_add.z.m128_f32[c]=0.0;
+								SubFloat( l_add.x, c )=0.0;
+								SubFloat( l_add.y, c )=0.0;
+								SubFloat( l_add.z, c )=0.0;
 							}
 						}
 						rslt.CompoundElement( x, y ) = l_add;
@@ -710,7 +710,7 @@ void CLightingPreviewThread::CalculateForLightTask( int nLineMask, int nLineMatc
 		}
 	}
 	fltx4 lmag=total_light.length();
-	*(fContributionOut)=lmag.m128_f32[0]+lmag.m128_f32[1]+lmag.m128_f32[2]+lmag.m128_f32[3];
+	*(fContributionOut)=SubFloat( lmag, 0 )+SubFloat( lmag, 1 )+SubFloat( lmag, 2 )+SubFloat( lmag, 3 );
 }
 
 void CLightingPreviewThread::CalculateForLight( CLightingPreviewLightDescription &l )

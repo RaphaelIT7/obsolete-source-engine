@@ -43,8 +43,8 @@ void CScaleVerticesDlg::DoDataExchange(CDataExchange* pDX)
 
 BEGIN_MESSAGE_MAP(CScaleVerticesDlg, CBaseDlg)
 	//{{AFX_MSG_MAP(CScaleVerticesDlg)
-	ON_EN_CHANGE(IDC_SCALE, OnChangeScale)
-	ON_NOTIFY(UDN_DELTAPOS, IDC_SCALESPIN, OnDeltaposScalespin)
+	ON_EN_CHANGE(IDC_SCALE, &ThisClass::OnChangeScale)
+	ON_NOTIFY(UDN_DELTAPOS, IDC_SCALESPIN, &ThisClass::OnDeltaposScalespin)
 	ON_WM_CLOSE()
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()

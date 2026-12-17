@@ -25,7 +25,7 @@ void *CChoreoWidget::operator new( size_t stAllocateBlock )
 };
 
 // dimhotepus: Ensure compiler doesn't drop memset.
-const volatile auto secureMemset = &memset;
+static const volatile auto secureMemset = &memset;
 
 //-----------------------------------------------------------------------------
 // Purpose: 

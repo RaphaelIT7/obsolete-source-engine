@@ -381,7 +381,7 @@ ImageFormat D3DFormatToImageFormat( D3DFORMAT format )
 // https://learn.microsoft.com/en-us/previous-versions//ff471324(v=vs.85)?redirectedfrom=MSDN
 ImageFormat DxgiFormatToImageFormat( DXGI_FORMAT format )
 {
-	switch ( format )
+	switch ( static_cast<unsigned>( format ) )
 	{
 	//case D3DFMT_R8G8B8:
 	//	return IMAGE_FORMAT_BGR888;
@@ -444,12 +444,12 @@ ImageFormat DxgiFormatToImageFormat( DXGI_FORMAT format )
 	MSVC_DISABLE_WARNING(4063)
 	// DST and FOURCC formats mapped back to ImageFormat (for vendor-dependent shadow depth textures)
 	// Raw depth buffer format for GeForce 6 & 7 series. Depth is specially encoded into four channels.
-	case (DXGI_FORMAT)(MAKEFOURCC('R','A','W','Z')):
+	case (MAKEFOURCC('R','A','W','Z')):
 		return IMAGE_FORMAT_NV_RAWZ;
 	// Depth-as-texture format (modern DX10+ hardware from NVIDIA, AMD, and Intel)
-	case (DXGI_FORMAT)(MAKEFOURCC('I','N','T','Z')):
+	case (MAKEFOURCC('I','N','T','Z')):
 		return IMAGE_FORMAT_NV_INTZ;
-	case (DXGI_FORMAT)(MAKEFOURCC('N','U','L','L')):
+	case (MAKEFOURCC('N','U','L','L')):
 		return IMAGE_FORMAT_NV_NULL;
 	MSVC_END_WARNING_OVERRIDE_SCOPE()
 	SE_GCC_END_WARNING_OVERRIDE_SCOPE()
@@ -462,18 +462,18 @@ ImageFormat DxgiFormatToImageFormat( DXGI_FORMAT format )
 	// dimhotepus: DXGI_FORMAT expected to contain vendor-specific.
 	MSVC_DISABLE_WARNING(4063)
 	// 16-bit depth format (AMD, Intel older cards, non-INTZ compatible)
-	case (DXGI_FORMAT)(MAKEFOURCC('D','F','1','6')):
+	case (MAKEFOURCC('D','F','1','6')):
 		return IMAGE_FORMAT_ATI_DST16;
 	// 24-bit depth format (AMD, Intel older cards, non-INTZ compatible)
-	case (DXGI_FORMAT)(MAKEFOURCC('D','F','2','4')):
+	case (MAKEFOURCC('D','F','2','4')):
 		return IMAGE_FORMAT_ATI_DST24;
 
 	// ATIxN FOURCC formats mapped back to ImageFormat
 	// AMD (also 3Dc+ or BC4) — Single-channel compression
-	case (DXGI_FORMAT)(MAKEFOURCC('A','T','I','1')):
+	case (MAKEFOURCC('A','T','I','1')):
 		return IMAGE_FORMAT_ATI1N;
 	// AMD (also 3Dc) — Two-channel compression (note: R/G channels swapped vs. BC5)
-	case (DXGI_FORMAT)(MAKEFOURCC('A','T','I','2')):
+	case (MAKEFOURCC('A','T','I','2')):
 		return IMAGE_FORMAT_ATI2N;
 	MSVC_END_WARNING_OVERRIDE_SCOPE()
 	SE_GCC_END_WARNING_OVERRIDE_SCOPE()

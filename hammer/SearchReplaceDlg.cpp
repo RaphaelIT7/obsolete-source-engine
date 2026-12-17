@@ -319,9 +319,9 @@ intp FindReplace(CMapEntity *pEntity, FindObject_t &FindObject, const char *pszR
 BEGIN_MESSAGE_MAP(CSearchReplaceDlg, CBaseDlg)
 	//{{AFX_MSG_MAP(CSearchReplaceDlg)
 	ON_WM_SHOWWINDOW()
-	ON_COMMAND_EX(IDC_FIND_NEXT, OnFindReplace)
-	ON_COMMAND_EX(IDC_REPLACE, OnFindReplace)
-	ON_COMMAND_EX(IDC_REPLACE_ALL, OnFindReplace)
+	ON_COMMAND_EX(IDC_FIND_NEXT, &ThisClass::OnFindReplace)
+	ON_COMMAND_EX(IDC_REPLACE, &ThisClass::OnFindReplace)
+	ON_COMMAND_EX(IDC_REPLACE_ALL, &ThisClass::OnFindReplace)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 

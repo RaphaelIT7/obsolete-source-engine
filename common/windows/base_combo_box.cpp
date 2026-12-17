@@ -14,7 +14,7 @@ IMPLEMENT_DYNAMIC( CBaseComboBox, CComboBox )
 BEGIN_MESSAGE_MAP( CBaseComboBox, CComboBox )
 	ON_WM_CREATE()
 	ON_WM_DESTROY()
-	ON_MESSAGE( WM_DPICHANGED, OnDpiChanged )
+	ON_MESSAGE( WM_DPICHANGED, &ThisClass::OnDpiChanged )
 END_MESSAGE_MAP()
 
 CBaseComboBox::CBaseComboBox() :

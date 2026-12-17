@@ -42,10 +42,10 @@ void CRunMapCfgDlg::DoDataExchange(CDataExchange* pDX)
 
 BEGIN_MESSAGE_MAP(CRunMapCfgDlg, CBaseDlg)
 	//{{AFX_MSG_MAP(CRunMapCfgDlg)
-	ON_BN_CLICKED(IDC_NEW, OnNew)
-	ON_BN_CLICKED(IDC_REMOVE, OnRemove)
-	ON_BN_CLICKED(IDC_RENAME, OnRename)
-	ON_BN_CLICKED(IDC_COPY, OnCopy)
+	ON_BN_CLICKED(IDC_NEW, &ThisClass::OnNew)
+	ON_BN_CLICKED(IDC_REMOVE, &ThisClass::OnRemove)
+	ON_BN_CLICKED(IDC_RENAME, &ThisClass::OnRename)
+	ON_BN_CLICKED(IDC_COPY, &ThisClass::OnCopy)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 

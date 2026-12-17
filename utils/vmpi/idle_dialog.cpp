@@ -14,7 +14,7 @@
 
 BEGIN_MESSAGE_MAP( CIdleDialog, CDialog )
 	//{{AFX_MSG_MAP(CVMPIBrowserDlg)
-	ON_MESSAGE( WM_STARTIDLE, OnStartIdle )
+	ON_MESSAGE( WM_STARTIDLE, &ThisClass::OnStartIdle )
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 

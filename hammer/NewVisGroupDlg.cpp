@@ -20,9 +20,9 @@ static BOOL s_bLastHideObjects = TRUE;
 
 BEGIN_MESSAGE_MAP(CNewVisGroupDlg, CBaseDlg)
 	//{{AFX_MSG_MAP(CNewVisGroupDlg)
-	ON_REGISTERED_MESSAGE(g_uSelChangeMsg, OnSelChangeGroupList)
-	ON_COMMAND(IDC_PLACE_IN_EXISTING_VISGROUP, OnPlaceInExistingVisGroup)
-	ON_COMMAND(IDC_CREATE_NEW_VISGROUP, OnCreateNewVisGroup)
+	ON_REGISTERED_MESSAGE(g_uSelChangeMsg, &ThisClass::OnSelChangeGroupList)
+	ON_COMMAND(IDC_PLACE_IN_EXISTING_VISGROUP, &ThisClass::OnPlaceInExistingVisGroup)
+	ON_COMMAND(IDC_CREATE_NEW_VISGROUP, &ThisClass::OnCreateNewVisGroup)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 

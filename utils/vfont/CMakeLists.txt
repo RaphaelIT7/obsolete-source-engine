@@ -1,0 +1,6 @@
+if (SE_PROJECT_vfont_decompiler_ENABLED)
+  include(${CMAKE_CURRENT_SOURCE_DIR}/vfont_decompiler.cmake)
+endif()
+if (SE_PROJECT_vfont_ENABLED)
+  include(${CMAKE_CURRENT_SOURCE_DIR}/vfont.cmake)
+endif()

@@ -12,7 +12,7 @@ IMPLEMENT_DYNAMIC( CBasePropertyPage, CPropertyPage )
 
 BEGIN_MESSAGE_MAP( CBasePropertyPage, CPropertyPage )
 	ON_WM_DESTROY()
-	ON_MESSAGE( WM_DPICHANGED, OnDpiChanged )
+	ON_MESSAGE( WM_DPICHANGED, &ThisClass::OnDpiChanged )
 END_MESSAGE_MAP()
 
 CBasePropertyPage::CBasePropertyPage() :

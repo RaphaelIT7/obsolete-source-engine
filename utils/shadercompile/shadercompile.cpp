@@ -1114,7 +1114,8 @@ uint64_t nComboOfEntry, CShaderMap &byte_code, MessageBuffer *pBuf )
 template< typename TMutexType >
 class CWorkerAccumState : public CParallelProcessorBase< CWorkerAccumState< TMutexType > >
 {
-	friend class ThisParallelProcessorBase_t;
+	using ThisParallelProcessorBase_t = CParallelProcessorBase< CWorkerAccumState< TMutexType > >;
+	friend ThisParallelProcessorBase_t;
 
 public:
 	explicit CWorkerAccumState( TMutexType *pMutex, IThreadPool *pPool ) :

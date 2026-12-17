@@ -230,7 +230,7 @@ static void ComputeMaxDirectLighting( DetailObjectLump_t& prop, Vector (&maxcolo
 		normal4.DuplicateVector( normal );
 
 		GatherSampleLightSSE ( out, dl, -1, origin4, &normal4, 1, iThread );
-		VectorMA( maxcolor[dl->light.style], out.m_flFalloff.m128_f32[0] * out.m_flDot[0].m128_f32[0], dl->light.intensity, maxcolor[dl->light.style] );
+		VectorMA( maxcolor[dl->light.style], SubFloat( out.m_flFalloff, 0 ) * SubFloat( out.m_flDot[0], 0 ), dl->light.intensity, maxcolor[dl->light.style] );
 	}
 }
 
@@ -280,7 +280,7 @@ static void ComputeLightmapColorFromAverage( dface_t* pFace, directlight_t* pSky
 		return;
 	}
 
-	static_assert(ssize(pColor) >= MAXLIGHTMAPS);
+	static_assert(static_cast<intp>(std::extent_v<std::remove_reference_t<decltype(pColor)>>) >= MAXLIGHTMAPS);
 	for (int maps = 0 ; maps < MAXLIGHTMAPS && pFace->styles[maps] != 255 ; ++maps)
 	{
 		ColorRGBExp32* pAvgColor = dface_AvgLightColor( pFace, maps );
@@ -339,7 +339,7 @@ static void ComputeLightmapColorPointSample( dface_t* pFace, directlight_t* pSky
 	ColorRGBExp32* pLightmap = (ColorRGBExp32*)&pdlightdata->Base()[pFace->lightofs];
 	pLightmap += dt * smax + ds;
 
-	static_assert(ssize(pColor) >= MAXLIGHTMAPS);
+	static_assert(static_cast<intp>(std::extent_v<std::remove_reference_t<decltype(pColor)>>) >= MAXLIGHTMAPS);
 	for (int maps = 0 ; maps < MAXLIGHTMAPS && pFace->styles[maps] != 255 ; ++maps)
 	{
 		int style = pFace->styles[maps];

@@ -132,10 +132,10 @@ void CJobWatchDlg::DoDataExchange( CDataExchange *pDX )
 
 BEGIN_MESSAGE_MAP( CJobWatchDlg, CIdleDialog )
 	//{{AFX_MSG_MAP(CJobWatchDlg)
-	ON_LBN_SELCHANGE( IDC_WORKERS, OnSelChangeWorkers )
+	ON_LBN_SELCHANGE( IDC_WORKERS, &ThisClass::OnSelChangeWorkers )
 	ON_WM_SIZE()
-	ON_NOTIFY( LVN_ODSTATECHANGED, IDC_WORKERS, OnOdstatechangedWorkers )
-	ON_NOTIFY( LVN_ITEMCHANGED, IDC_WORKERS, OnItemchangedWorkers )
+	ON_NOTIFY( LVN_ODSTATECHANGED, IDC_WORKERS, &ThisClass::OnOdstatechangedWorkers )
+	ON_NOTIFY( LVN_ITEMCHANGED, IDC_WORKERS, &ThisClass::OnItemchangedWorkers )
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 

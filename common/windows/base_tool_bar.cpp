@@ -30,7 +30,7 @@ IMPLEMENT_DYNCREATE( CBaseToolBar, CToolBar )
 BEGIN_MESSAGE_MAP( CBaseToolBar, CToolBar )
 	ON_WM_CREATE()
 	ON_WM_DESTROY()
-	ON_MESSAGE( WM_DPICHANGED, OnDpiChanged )
+	ON_MESSAGE( WM_DPICHANGED, &ThisClass::OnDpiChanged )
 END_MESSAGE_MAP()
 
 CBaseToolBar::CBaseToolBar() :

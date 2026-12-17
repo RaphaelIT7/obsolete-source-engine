@@ -311,7 +311,7 @@ public:
 	// which is distinct from int64: "long long" on LP64 Linux/BSD/Android
 	// (int64_t == long) and "long" on Apple (int64_t == long long). Without it
 	// CNumStr( 1LL ) is ambiguous there.
-#if (defined(COMPILER_GCC) || defined(COMPILER_CLANG)) && defined(PLATFORM_64BITS)
+#if (defined(COMPILER_GCC) || defined(COMPILER_CLANG)) && defined(PLATFORM_64BITS) && !defined(_WIN32)
 	using S1_OtherInt64 = std::conditional_t<std::is_same_v<int64, long>, long long, long>;
 	using S1_OtherUint64 = std::make_unsigned_t<S1_OtherInt64>;
 	static_assert( sizeof(S1_OtherInt64) == sizeof(int64) && !std::is_same_v<S1_OtherInt64, int64> );

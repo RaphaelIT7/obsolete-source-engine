@@ -1,0 +1,6 @@
+if (SE_PROJECT_vstdlib_ENABLED)
+  include(${CMAKE_CURRENT_SOURCE_DIR}/vstdlib.cmake)
+endif()
+if (SE_PROJECT_coroutine_osx_ENABLED)
+  include(${CMAKE_CURRENT_SOURCE_DIR}/coroutine_osx.cmake)
+endif()

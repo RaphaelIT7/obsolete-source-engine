@@ -650,11 +650,11 @@ void CServiceInstallDlg::DoDataExchange( CDataExchange *pDX )
 
 BEGIN_MESSAGE_MAP( CServiceInstallDlg, CDialog )
 	//{{AFX_MSG_MAP(CServiceInstallDlg)
-	ON_BN_CLICKED( IDC_CANCEL_BUTTON, OnCancel )
-	ON_BN_CLICKED( IDC_INSTALL_BUTTON, OnInstall )
-	ON_BN_CLICKED( IDC_UNINSTALL_BUTTON2, OnUninstall )
-	ON_BN_CLICKED( IDC_START_EXISTING_BUTTON, OnStartExisting )
-	ON_BN_CLICKED( IDC_STOP_EXISTING_BUTTON, OnStopExisting )
+	ON_BN_CLICKED( IDC_CANCEL_BUTTON, &ThisClass::OnCancel )
+	ON_BN_CLICKED( IDC_INSTALL_BUTTON, &ThisClass::OnInstall )
+	ON_BN_CLICKED( IDC_UNINSTALL_BUTTON2, &ThisClass::OnUninstall )
+	ON_BN_CLICKED( IDC_START_EXISTING_BUTTON, &ThisClass::OnStartExisting )
+	ON_BN_CLICKED( IDC_STOP_EXISTING_BUTTON, &ThisClass::OnStopExisting )
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
