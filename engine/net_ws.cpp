@@ -1458,7 +1458,7 @@ bool NET_GetLoopPacket ( netpacket_t * packet )
 
 // We do 8+ as padding for slight free room.
 // I've used A2S_INFO as the largest one since no other query is larger than that.
-static constexpr size_t NET_MAX_CONNECTIONLESS_SIZE = 1 + sizeof("Source Engine Query") + 4 + 8;
+static constexpr size_t NET_MAX_CONNECTIONLESS_SIZE = 1 + sizeof(A2S_KEY_STRING) + 4 + 8;
 // 16 for 4x ReadLong, 2x ReadString with 256 buffers, ReadString with 32 buffer, 2 for ReadShort, STEAM_KEYSIZE = 2048, 8 for slight free room
 // IMPORTANT: A C2S_CONNECT packet may be split or compressed (I hate this)
 static constexpr size_t NET_MAX_CONNECT_PACKET_SIZE = 16 + 256 + 256 + 32 + 2 + STEAM_KEYSIZE + 8;
