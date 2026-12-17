@@ -664,6 +664,8 @@ void CGameUI::Shutdown()
 
 	// Give panels a chance to settle so things
 	//  Marked for deletion will actually get deleted
+	// MARCH: This caused a read access violation in RunFrame at t->panel->Client()->OnTick(); 
+	// probably should be checked (although this was when I closed the game)
 	vgui::ivgui()->RunFrame();
 
 	ModInfo().FreeModInfo();
