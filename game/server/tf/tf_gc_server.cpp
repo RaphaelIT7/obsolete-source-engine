@@ -3421,61 +3421,6 @@ void CTFGCServerSystem::SendMvMVictoryResult()
 	}
 }
 
-////-----------------------------------------------------------------------------
-//// Purpose: Job for being told when the server GC connection is established
-////-----------------------------------------------------------------------------
-//class CGCClientJobServerWelcome : public GCSDK::CGCClientJob
-//{
-//public:
-//	CGCClientJobServerWelcome( GCSDK::CGCClient *pGCClient ) : GCSDK::CGCClientJob( pGCClient ) { }
-//
-//	virtual bool BYieldingRunJobFromMsg( IMsgNetPacket *pNetPacket )
-//	{
-//		CProtoBufMsg<CMsgServerWelcome> msg( pNetPacket );
-//
-//		g_bServerReceivedGCWelcome = true;
-//
-//		GTFGCClientSystem()->UpdateGCServerInfo();
-//
-//		// Validate version
-//		int engineServerVersion = engine->GetServerVersion();
-//		g_gcServerVersion = (int)msg.Body().version();
-//
-//		// Version checking is enforced if both sides do not report zero as their version
-//		if ( engineServerVersion && g_gcServerVersion && engineServerVersion != g_gcServerVersion )
-//		{
-//			// If we're out of date exit
-//			Msg("Version out of date (GC wants %d, we are %d)!\n", g_gcServerVersion, engine->GetServerVersion() );
-//
-//			// If we hibernating, quit now, otherwise we will quit on hibernation
-//			if ( g_ServerGameDLL.m_bIsHibernating )
-//			{
-//				engine->ServerCommand( "quit\n" );
-//			}
-//		}
-//		else
-//		{
-//			Msg("GC Connection established for server version %d\n", engine->GetServerVersion() );
-//		}
-//
-//		return true;
-//	}
-//};
-//GC_REG_JOB( GCSDK::CGCClient, CGCClientJobServerWelcome, "CGCClientJobServerWelcome", k_EMsgGCServerWelcome, k_EServerTypeGCClient );
-
-
-//// temp for tracking down machines submitted stats
-//#if defined ( _WIN32 )
-//#define WIN32_LEAN_AND_MEAN
-//#undef INVALID_HANDLE_VALUE
-//#undef DECLARE_HANDLE
-//#include <windows.h>
-//bool DOTA_GetComputerName( char *pszComputerName, DWORD *length )
-//{
-//	return !!GetComputerName( pszComputerName, length );
-//}
-//#endif
-
 // **************************************************************************************************
 void CTFGCServerSystem::SendRejectLobby()
 {
