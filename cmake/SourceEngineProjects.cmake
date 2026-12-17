@@ -44,7 +44,6 @@ se_register_project(materialsystem DIR materialsystem PLATFORMS WIN LINUX MAC DE
 se_register_project(shaderapidx9 DIR materialsystem/shaderapidx9 PLATFORMS WIN LINUX MAC DEPENDS bitmap breakpad coroutine_osx mathlib tier0 tier1 tier2 togl vstdlib)
 se_register_project(shaderapiempty DIR materialsystem/shaderapiempty PLATFORMS WIN LINUX MAC DEPENDS breakpad coroutine_osx tier0 tier1 vstdlib)
 se_register_project(shaderlib DIR materialsystem/shaderlib PLATFORMS WIN LINUX MAC)
-se_register_project(shaderapidx11 DIR materialsystem/shader_api_dx11 PLATFORMS WIN DEPENDS bitmap mathlib tier0 tier1 tier2 vstdlib)
 se_register_project(stdshader_dbg DIR materialsystem/stdshaders PLATFORMS WIN LINUX MAC DEPENDS breakpad coroutine_osx mathlib shaderlib tier0 tier1 tier2 vstdlib)
 se_register_project(stdshader_dx6 DIR materialsystem/stdshaders PLATFORMS WIN DEPENDS mathlib shaderlib tier0 tier1 tier2 vstdlib)
 se_register_project(stdshader_dx7 DIR materialsystem/stdshaders PLATFORMS WIN DEPENDS mathlib shaderlib tier0 tier1 tier2 vstdlib)
@@ -100,7 +99,6 @@ se_register_project(dist2alpha DIR utils/dist2alpha PLATFORMS WIN DEPENDS bitmap
 se_register_project(dmxconvert DIR utils/dmxconvert PLATFORMS WIN DEPENDS appframework datamodel dmserializers mathlib tier0 tier1 tier2 vstdlib)
 se_register_project(dmxedit DIR utils/dmxedit PLATFORMS WIN DEPENDS appframework datamodel dmserializers mathlib movieobjects tier0 tier1 tier2 tier3 vstdlib)
 se_register_project(dumpmatsyshelp DIR utils/dumpmatsyshelp PLATFORMS WIN DEPENDS tier0 tier1 tier2 vstdlib)
-se_register_project(dx_proxy_dx11_v00_pc DIR utils/dx_proxy PLATFORMS WIN DEPENDS tier0 tier1 vstdlib)
 se_register_project(dx_proxy_dx9_v00_pc DIR utils/dx_proxy PLATFORMS WIN DEPENDS tier0 tier1 vstdlib)
 se_register_project(dx_proxy_dx9_v30_pc DIR utils/dx_proxy PLATFORMS WIN DEPENDS tier0 tier1 vstdlib)
 se_register_project(elementviewer DIR utils/elementviewer PLATFORMS WIN DEPENDS appframework datamodel dme_controls dmserializers dmxloader mathlib matsys_controls movieobjects sfmobjects tier0 tier1 tier2 tier3 vgui_controls vstdlib)
@@ -220,7 +218,6 @@ se_define_group(shaders
 se_define_group(ShaderCompile
   dx_proxy_dx9_v00_pc
   dx_proxy_dx9_v30_pc
-  dx_proxy_dx11_v00_pc
   filesystem_stdio
   shadercompile_dll
   shadercompile_launcher
@@ -321,7 +318,6 @@ se_define_group(game
   serverbrowser
   shaderapiempty
   shaderapidx9
-  shaderapidx11
   shaderlib
   soundemittersystem
   sourcevr
@@ -437,7 +433,6 @@ se_define_group(hammer
   vvis_launcher
   dx_proxy_dx9_v00_pc
   dx_proxy_dx9_v30_pc
-  dx_proxy_dx11_v00_pc
   shadercompile_dll
   shadercompile_launcher
   remoteshadercompile

@@ -802,11 +802,6 @@ $Project "togl"
 	"togl/togl.vpc" [$GL]
 }
 
-$Project "shaderapidx11"
-{
-	"materialsystem\shader_api_dx11\shaderapidx11.vpc" [$WINDOWS]
-}
-
 $Project "shaderapiempty"
 {
 	"materialsystem\shaderapiempty\shaderapiempty.vpc" [$WINDOWS||$POSIX]

@@ -1,6 +1,3 @@
-if (SE_PROJECT_dx_proxy_dx11_v00_pc_ENABLED)
-  include(${CMAKE_CURRENT_SOURCE_DIR}/dx_proxy_dx11_v00_pc.cmake)
-endif()
 if (SE_PROJECT_dx_proxy_dx9_v00_pc_ENABLED)
   include(${CMAKE_CURRENT_SOURCE_DIR}/dx_proxy_dx9_v00_pc.cmake)
 endif()
