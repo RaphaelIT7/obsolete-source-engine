@@ -75,7 +75,8 @@ constexpr inline char MATERIAL_SYSTEM_INTERFACE_VERSION[]{"VMaterialSystem081"};
 #ifdef POSIX
 #define ABSOLUTE_MINIMUM_DXLEVEL 90
 #else
-#define ABSOLUTE_MINIMUM_DXLEVEL 80
+// RaphaelIT7: We dropped dx8
+#define ABSOLUTE_MINIMUM_DXLEVEL 90
 #endif
 
 enum ShaderParamType_t 
