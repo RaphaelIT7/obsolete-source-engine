@@ -933,11 +933,13 @@ int CHardwareConfig::GetShadowFilterMode() const
 	}
 }
 
-static ConVar r_shader_srgb( "r_shader_srgb", "0", FCVAR_ALLOWED_IN_COMPETITIVE, "-1 = use hardware caps. 0 = use hardware srgb. 1 = use shader srgb(software lookup)" );		// -1=use caps 0=off 1=on
+// RaphaelIT7: Dropped it since most hardware supports srgb
+//static ConVar r_shader_srgb( "r_shader_srgb", "0", FCVAR_ALLOWED_IN_COMPETITIVE, "-1 = use hardware caps. 0 = use hardware srgb. 1 = use shader srgb(software lookup)" );		// -1=use caps 0=off 1=on
 
 int CHardwareConfig::NeedsShaderSRGBConversion() const
 {
-	int cValue = r_shader_srgb.GetInt();
+	return false;
+	/*int cValue = r_shader_srgb.GetInt();
 	switch( cValue )
 	{
 		case 0:
@@ -948,13 +950,14 @@ int CHardwareConfig::NeedsShaderSRGBConversion() const
 
 		default:
 			return m_Caps.m_bDX10Blending;						// !!! change to return false after portal deport built!!!!!
-	}
+	}*/
 }
 
 bool CHardwareConfig::UsesSRGBCorrectBlending() const
 {
-	int cValue = r_shader_srgb.GetInt();
-	return cValue == 0 && m_Caps.m_bDX10Blending;
+	//int cValue = r_shader_srgb.GetInt();
+	//return cValue == 0 && m_Caps.m_bDX10Blending;
+	return m_Caps.m_bDX10Blending;
 }
 
 static ConVar mat_disablehwmorph( "mat_disablehwmorph", "0", FCVAR_ALLOWED_IN_COMPETITIVE, "Disables HW morphing for particular mods" );
