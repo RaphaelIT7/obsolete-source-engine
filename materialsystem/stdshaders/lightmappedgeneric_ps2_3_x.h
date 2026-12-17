@@ -2,31 +2,19 @@
 //  SKIP: $BUMPMAP2 && $WARPLIGHTING
 //  SKIP: $WARPLIGHTING && $DETAILTEXTURE
 //	SKIP: $ENVMAPMASK && $BUMPMAP
-//	SKIP: $NORMALMAPALPHAENVMAPMASK && $BASEALPHAENVMAPMASK
 //	SKIP: $NORMALMAPALPHAENVMAPMASK && $ENVMAPMASK
-//	SKIP: $BASEALPHAENVMAPMASK && $ENVMAPMASK
-//	SKIP: $BASEALPHAENVMAPMASK && $SELFILLUM
-//  SKIP: !$FASTPATH && $FASTPATHENVMAPCONTRAST
-//  SKIP: !$FASTPATH && $FASTPATHENVMAPTINT
 //  SKIP: !$BUMPMAP && $DIFFUSEBUMPMAP
 //	SKIP: !$BUMPMAP && $BUMPMAP2
 //	SKIP: $ENVMAPMASK && $BUMPMAP2
-//	SKIP: $BASETEXTURENOENVMAP && ( !$BASETEXTURE2 || !$CUBEMAP )
-//	SKIP: $BASETEXTURE2NOENVMAP && ( !$BASETEXTURE2 || !$CUBEMAP )
-//	SKIP: $BASEALPHAENVMAPMASK && $BUMPMAP
 //  SKIP: $PARALLAXMAP && $DETAILTEXTURE
 //  SKIP: $SEAMLESS && $RELIEF_MAPPING
 //  SKIP: $SEAMLESS && $DETAILTEXTURE
 //  SKIP: $SEAMLESS && $MASKEDBLENDING
-//  SKIP: $BUMPMASK && ( $SEAMLESS || $DETAILTEXTURE || $SELFILLUM || $BASETEXTURENOENVMAP || $BASETEXTURE2 )
+//  SKIP: $BUMPMASK && ( $SEAMLESS || $DETAILTEXTURE || $BASETEXTURE2 )
 //	SKIP: !$BUMPMAP && ($NORMAL_DECODE_MODE == 1)
 //	SKIP: !$BUMPMAP && ($NORMAL_DECODE_MODE == 2)
 //	SKIP: !$BUMPMAP && ($NORMALMASK_DECODE_MODE == 1)
 //	SKIP: !$BUMPMAP && ($NORMALMASK_DECODE_MODE == 2)
-//  NOSKIP: $FANCY_BLENDING && (!$FASTPATH)
-
-// 360 compiler fails on some combo in this family.  Content doesn't use blendmode 10 anyway
-//  SKIP: $FASTPATH && $PIXELFOGTYPE && $BASETEXTURE2 && $DETAILTEXTURE && $CUBEMAP && ($DETAIL_BLEND_MODE == 10 ) [XBOX]
 
 // debug :
 // NOSKIP: $DETAILTEXTURE
@@ -41,49 +29,33 @@
 #include "common_flashlight_fxc.h"
 #include "common_lightmappedgeneric_fxc.h"
 
-#if SEAMLESS
-#define USE_FAST_PATH 1
-#else
-#define USE_FAST_PATH FASTPATH
-#endif
-
 const float4 g_EnvmapTint : register( c0 );
-
-#if USE_FAST_PATH == 1
-
-#	if FASTPATHENVMAPCONTRAST == 0
-static const float3 g_EnvmapContrast = { 0.0f, 0.0f, 0.0f };
-#	else
-static const float3 g_EnvmapContrast = { 1.0f, 1.0f, 1.0f };
-#	endif
-static const float3 g_EnvmapSaturation = { 1.0f, 1.0f, 1.0f };
-static const float g_FresnelReflection = 1.0f;
-static const float g_OneMinusFresnelReflection = 0.0f;
-static const float4 g_SelfIllumTint = { 1.0f, 1.0f, 1.0f, 1.0f };
-#   if OUTLINE
-const float4 g_OutlineParams : register( c2 );
-#define OUTLINE_MIN_VALUE0 g_OutlineParams.x
-#define OUTLINE_MIN_VALUE1 g_OutlineParams.y
-#define OUTLINE_MAX_VALUE0 g_OutlineParams.z
-#define OUTLINE_MAX_VALUE1 g_OutlineParams.w
-
-const float4 g_OutlineColor : register( c3 );
-#define OUTLINE_COLOR g_OutlineColor
-
-#   endif
-#   if SOFTEDGES
-const float4 g_EdgeSoftnessParms : register( c4 );
-#define SOFT_MASK_MIN g_EdgeSoftnessParms.x
-#define SOFT_MASK_MAX g_EdgeSoftnessParms.y
-#   endif
-#else
-
 const float3 g_EnvmapContrast				: register( c2 );
 const float3 g_EnvmapSaturation				: register( c3 );
 const float4 g_FresnelReflectionReg			: register( c4 );
 #define g_FresnelReflection g_FresnelReflectionReg.a
 #define g_OneMinusFresnelReflection g_FresnelReflectionReg.b
 const float4 g_SelfIllumTint				: register( c7 );
+
+// Constants rather than combos
+const float4 g_vFogAndAlphaFlags			: register( c5 ); // x: height fog, y: water fog to dest alpha, z: depth to dest alpha
+const float4 g_vMaterialFlags				: register( c6 ); // x: selfillum, y: base alpha envmap mask, z: base no envmap, w: base2 no envmap
+
+#if OUTLINE
+const float4 g_OutlineParams : register( c20 );
+#define OUTLINE_MIN_VALUE0 g_OutlineParams.x
+#define OUTLINE_MIN_VALUE1 g_OutlineParams.y
+#define OUTLINE_MAX_VALUE0 g_OutlineParams.z
+#define OUTLINE_MAX_VALUE1 g_OutlineParams.w
+
+const float4 g_OutlineColor : register( c21 );
+#define OUTLINE_COLOR g_OutlineColor
+#endif
+
+#if SOFTEDGES
+const float4 g_EdgeSoftnessParms : register( c22 );
+#define SOFT_MASK_MIN g_EdgeSoftnessParms.x
+#define SOFT_MASK_MAX g_EdgeSoftnessParms.y
 #endif
 
 const float4 g_DetailTint_and_BlendFactor	: register( c8 );
@@ -182,11 +154,12 @@ float4 main( PS_INPUT i ) : COLOR
 	bool bDiffuseBumpmap = DIFFUSEBUMPMAP ? true : false;
 	bool bCubemap = CUBEMAP ? true : false;
 	bool bEnvmapMask = ENVMAPMASK ? true : false;
-	bool bBaseAlphaEnvmapMask = BASEALPHAENVMAPMASK ? true : false;
-	bool bSelfIllum = SELFILLUM ? true : false;
+	bool bBaseAlphaEnvmapMask = g_vMaterialFlags.y != 0.0f;
+	bool bSelfIllum = g_vMaterialFlags.x != 0.0f;
 	bool bNormalMapAlphaEnvmapMask = NORMALMAPALPHAENVMAPMASK ? true : false;
-	bool bBaseTextureNoEnvmap = BASETEXTURENOENVMAP ? true : false;
-	bool bBaseTexture2NoEnvmap = BASETEXTURE2NOENVMAP ? true : false;
+	bool bBaseTextureNoEnvmap = g_vMaterialFlags.z != 0.0f;
+	bool bBaseTexture2NoEnvmap = g_vMaterialFlags.w != 0.0f;
+	bool bHeightFog = g_vFogAndAlphaFlags.x != 0.0f;
 
 	float4 baseColor = 0.0f;
 	float4 baseColor2 = 0.0f;
@@ -304,19 +277,22 @@ float4 main( PS_INPUT i ) : COLOR
 
 	if( bBaseTexture2 )
 	{
-#if (SELFILLUM == 0) && (PIXELFOGTYPE != PIXEL_FOG_TYPE_HEIGHT) && (FANCY_BLENDING)
-		float4 modt=tex2D(BlendModulationSampler,i.lightmapTexCoord3.zw);
+#if FANCY_BLENDING
+		if( !bSelfIllum && !bHeightFog )
+		{
+			float4 modt=tex2D(BlendModulationSampler,i.lightmapTexCoord3.zw);
 #if MASKEDBLENDING
-		// FXC is unable to optimize this, despite blendfactor=0.5 above
-		//float minb=modt.g-modt.r;
-		//float maxb=modt.g+modt.r;
-		//blendfactor=smoothstep(minb,maxb,blendfactor);
-		blendfactor=modt.g;
+			// FXC is unable to optimize this, despite blendfactor=0.5 above
+			//float minb=modt.g-modt.r;
+			//float maxb=modt.g+modt.r;
+			//blendfactor=smoothstep(minb,maxb,blendfactor);
+			blendfactor=modt.g;
 #else
-		float minb=saturate(modt.g-modt.r);
-		float maxb=saturate(modt.g+modt.r);
-		blendfactor=smoothstep(minb,maxb,blendfactor);
+			float minb=saturate(modt.g-modt.r);
+			float maxb=saturate(modt.g+modt.r);
+			blendfactor=smoothstep(minb,maxb,blendfactor);
 #endif
+		}
 #endif
 		baseColor.rgb = lerp( baseColor, baseColor2.rgb, blendfactor );
 		blendedAlpha = lerp( baseColor.a, baseColor2.a, blendfactor );
@@ -524,16 +500,26 @@ float4 main( PS_INPUT i ) : COLOR
 
 	// ps_2_b and beyond
 #if !(defined(SHADER_MODEL_PS_1_1) || defined(SHADER_MODEL_PS_1_4) || defined(SHADER_MODEL_PS_2_0))
-	bWriteDepthToAlpha = ( WRITE_DEPTH_TO_DESTALPHA != 0 ) && ( WRITEWATERFOGTODESTALPHA == 0 );
+	bWriteDepthToAlpha = ( g_vFogAndAlphaFlags.z != 0.0f ) && ( g_vFogAndAlphaFlags.y == 0.0f );
 #endif
 
-	float fogFactor = CalcPixelFogFactor( PIXELFOGTYPE, g_FogParams, g_EyePos.z, i.worldPos_projPosZ.z, i.worldPos_projPosZ.w );
+	float fogFactor = bHeightFog ?
+		CalcPixelFogFactor( PIXEL_FOG_TYPE_HEIGHT, g_FogParams, g_EyePos.z, i.worldPos_projPosZ.z, i.worldPos_projPosZ.w ) :
+		CalcPixelFogFactor( PIXEL_FOG_TYPE_RANGE, g_FogParams, g_EyePos.z, i.worldPos_projPosZ.z, i.worldPos_projPosZ.w );
 
-#if WRITEWATERFOGTODESTALPHA && (PIXELFOGTYPE == PIXEL_FOG_TYPE_HEIGHT)
-	alpha = fogFactor;
-#endif
+	if( bHeightFog && ( g_vFogAndAlphaFlags.y != 0.0f ) )
+	{
+		alpha = fogFactor;
+	}
 
-	return FinalOutput( float4( result.rgb, alpha ), fogFactor, PIXELFOGTYPE, TONEMAP_SCALE_LINEAR, bWriteDepthToAlpha, i.worldPos_projPosZ.w );
+	// Range fog blends with the squared factor, so that is done here and FinalOutput blends linearly
+	float fogBlend = saturate( fogFactor );
+	if( !bHeightFog )
+	{
+		fogBlend *= fogBlend;
+	}
+
+	return FinalOutput( float4( result.rgb, alpha ), fogBlend, PIXEL_FOG_TYPE_HEIGHT, TONEMAP_SCALE_LINEAR, bWriteDepthToAlpha, i.worldPos_projPosZ.w );
 
 #endif
 }

@@ -16,17 +16,11 @@
 // STATIC: "FASTPATH_NOBUMP"            "0..1"
 // STATIC: "BLENDTINTBYBASEALPHA"       "0..1"
 
-// DYNAMIC: "WRITEWATERFOGTODESTALPHA"  "0..1"
-// DYNAMIC: "PIXELFOGTYPE"				"0..1"
 // DYNAMIC: "NUM_LIGHTS"				"0..4"
-// DYNAMIC: "WRITE_DEPTH_TO_DESTALPHA"	"0..1"	[ps20b] [PC]
-// DYNAMIC: "WRITE_DEPTH_TO_DESTALPHA"	"0..0"	[ps20b] [XBOX]
-// DYNAMIC: "WRITE_DEPTH_TO_DESTALPHA"	"0..1"	[ps30]
 // DYNAMIC: "FLASHLIGHTSHADOWS"			"0..1"	[ps20b]
 // DYNAMIC: "FLASHLIGHTSHADOWS"			"0..1"	[ps30]
 
 
-// SKIP: ($PIXELFOGTYPE == 0) && ($WRITEWATERFOGTODESTALPHA != 0)
 
 // blend mode doesn't matter if we only have one texture
 // SKIP: (! $DETAILTEXTURE) && ( $DETAIL_BLEND_MODE != 0 )
@@ -42,6 +36,9 @@
 // SKIP: ( $SELFILLUM == 0 ) && ( $SELFILLUMFRESNEL == 1 )
 // SKIP: ( $FLASHLIGHT == 1 ) && ( $SELFILLUMFRESNEL == 1 )
 // SKIP: ( $FLASHLIGHT == 1 ) && ( $SELFILLUM == 1 )
+// The flashlight pass has no lights and no cubemap
+// SKIP: ( $FLASHLIGHT == 1 ) && ( $NUM_LIGHTS > 0 )
+// SKIP: ( $FLASHLIGHT == 1 ) && ( $CUBEMAP == 1 )
 
 // BlendTintByBaseAlpha and self illum and are opposing meanings for alpha channel
 // SKIP: ( $BLENDTINTBYBASEALPHA ) && ( $SELFILLUM )
@@ -71,7 +68,7 @@ const float4 g_SelfIllumScaleBiasExpBrightness		: register( PSREG_SELFILLUM_SCAL
 const float4 g_DiffuseModulation					: register( PSREG_DIFFUSE_MODULATION );
 const float4 g_EnvmapTint_ShadowTweaks				: register( PSREG_ENVMAP_TINT__SHADOW_TWEAKS );		// w controls spec mask
 const float3 cAmbientCube[6]						: register( PSREG_AMBIENT_CUBE );
-const float4 g_EnvMapFresnel						: register( PSREG_ENVMAP_FRESNEL__SELFILLUMMASK );	// x is envmap fresnel ... w is selfillummask control
+const float4 g_EnvMapFresnel						: register( PSREG_ENVMAP_FRESNEL__SELFILLUMMASK );	// x is envmap fresnel, y is height fog, z writes depth to dest alpha, w is selfillummask control
 const float4 g_EyePos_SpecExponent					: register( PSREG_EYEPOS_SPEC_EXPONENT );
 const float4 g_FogParams							: register( PSREG_FOG_PARAMS );
 const float4 g_FlashlightAttenuationFactors_RimMask	: register( PSREG_FLASHLIGHT_ATTENUATION );			// On non-flashlight pass, x has rim mask control
@@ -82,7 +79,7 @@ const float4 g_SpecularRimParams					: register( PSREG_SPEC_RIM_PARAMS );				// 
 PixelShaderLightInfo cLightInfo[3]					: register( PSREG_LIGHT_INFO_ARRAY );				// 2 registers each - 6 registers total (4th light spread across w's)
 
 // TODO: give this a better name.  For now, I don't want to touch shader_constant_register_map.h since I don't want to trigger a recompile of everything...
-const float4 g_ShaderControls						: register( PSREG_CONSTANT_27 );					// x is basemap alpgha phong mask, y is 1 - blendtintbybasealpha, z is tint overlay amount, w controls "INVERTPHONGMASK"
+const float4 g_ShaderControls						: register( PSREG_CONSTANT_27 );					// x is basemap alpgha phong mask, y writes the water fog to dest alpha, z is tint overlay amount, w controls "INVERTPHONGMASK"
 #define g_FlashlightPos					g_FlashlightPos_RimBoost.xyz
 #define	g_fRimBoost						g_FlashlightPos_RimBoost.w
 #define g_FresnelRanges					g_FresnelSpecParams.xyz
@@ -95,6 +92,10 @@ const float4 g_ShaderControls						: register( PSREG_CONSTANT_27 );					// x is 
 #define g_fBaseMapAlphaPhongMask		g_ShaderControls.x
 #define g_fTintReplacementControl		g_ShaderControls.z
 #define g_fInvertPhongMask				g_ShaderControls.w
+// Constants rather than combos
+#define g_fPixelFogType					g_EnvMapFresnel.y	// 1 for height fog, 0 for range fog
+#define g_fWriteDepthToAlpha			g_EnvMapFresnel.z
+#define g_fWriteWaterFogToAlpha			g_ShaderControls.y	// only ever set together with height fog
 
 
 sampler BaseTextureSampler		: register( s0 );	// Base map, selfillum in alpha
@@ -177,7 +178,10 @@ float4 main( PS_INPUT i ) : COLOR
 	baseColor = TextureCombine( baseColor, detailColor, DETAIL_BLEND_MODE, g_SelfIllumTint_and_DetailBlendFactor.w );
 #endif
 
-	float fogFactor = CalcPixelFogFactor( PIXELFOGTYPE, g_FogParams, g_EyePos_SpecExponent.z, vWorldPos.z, vProjPos.z );
+	bool bHeightFog = ( g_fPixelFogType != 0.0f );
+	float fogFactor = bHeightFog ?
+		CalcPixelFogFactor( PIXEL_FOG_TYPE_HEIGHT, g_FogParams, g_EyePos_SpecExponent.z, vWorldPos.z, vProjPos.z ) :
+		CalcPixelFogFactor( PIXEL_FOG_TYPE_RANGE, g_FogParams, g_EyePos_SpecExponent.z, vWorldPos.z, vProjPos.z );
 
 	float3 vEyeDir = normalize(i.worldVertToEyeVectorXYZ_tangentSpaceVertToEyeVectorZ.xyz);
 	float3 vRimAmbientCubeColor = PixelShaderAmbientLight(vEyeDir, cAmbientCube);
@@ -357,18 +361,22 @@ float4 main( PS_INPUT i ) : COLOR
 
 	float3 result = specularLighting*vSpecularTint + envMapColor + diffuseComponent;
 
-#if WRITEWATERFOGTODESTALPHA && ( PIXELFOGTYPE == PIXEL_FOG_TYPE_HEIGHT )
-	float alpha = fogFactor;
-#else
 	float alpha = g_DiffuseModulation.a;
 	if ( !bSelfIllum && !bBlendTintByBaseAlpha )
 	{
 		alpha = lerp( baseColor.a * alpha, alpha, g_fBaseMapAlphaPhongMask );
 	}
-#endif
+	alpha = lerp( alpha, fogFactor, g_fWriteWaterFogToAlpha );
 
-	bool bWriteDepthToAlpha = ( WRITE_DEPTH_TO_DESTALPHA != 0 ) && ( WRITEWATERFOGTODESTALPHA == 0 );
+	bool bWriteDepthToAlpha = ( g_fWriteDepthToAlpha != 0.0f ) && ( g_fWriteWaterFogToAlpha == 0.0f );
+
+	// Range fog blends with the squared factor, so that is done here and FinalOutput blends linearly
+	float fogBlend = saturate( fogFactor );
+	if ( !bHeightFog )
+	{
+		fogBlend *= fogBlend;
+	}
 
 	//FIXME: need to take dowaterfog into consideration
-	return FinalOutput( float4( result, alpha ), fogFactor, PIXELFOGTYPE, TONEMAP_SCALE_LINEAR, bWriteDepthToAlpha, vProjPos.z );
+	return FinalOutput( float4( result, alpha ), fogBlend, PIXEL_FOG_TYPE_HEIGHT, TONEMAP_SCALE_LINEAR, bWriteDepthToAlpha, vProjPos.z );
 }
