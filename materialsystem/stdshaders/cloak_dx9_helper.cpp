@@ -108,11 +108,8 @@ void DrawCloak_DX9( CBaseVSShader *pShader, IMaterialVar** params, IShaderDynami
 		if ( !g_pHardwareConfig->HasFastVertexTextures() )
 #endif
 		{
-			bool bUseStaticControlFlow = g_pHardwareConfig->SupportsStaticControlFlow();
-
 			DECLARE_STATIC_VERTEX_SHADER( cloak_vs20 );
 			SET_STATIC_VERTEX_SHADER_COMBO( MODEL,  bIsModel );
-			SET_STATIC_VERTEX_SHADER_COMBO( USE_STATIC_CONTROL_FLOW, bUseStaticControlFlow );
 			SET_STATIC_VERTEX_SHADER( cloak_vs20 );
 
 			// Bind ps_2_b shader so we can get Phong terms
@@ -185,13 +182,10 @@ void DrawCloak_DX9( CBaseVSShader *pShader, IMaterialVar** params, IShaderDynami
 		if ( !g_pHardwareConfig->HasFastVertexTextures() )
 #endif
 		{
-			bool bUseStaticControlFlow = g_pHardwareConfig->SupportsStaticControlFlow();
-
 			DECLARE_DYNAMIC_VERTEX_SHADER( cloak_vs20 );
 			SET_DYNAMIC_VERTEX_SHADER_COMBO( DOWATERFOG,    fogIndex );
 			SET_DYNAMIC_VERTEX_SHADER_COMBO( SKINNING,      pShaderAPI->GetCurrentNumBones() > 0 );
 			SET_DYNAMIC_VERTEX_SHADER_COMBO( COMPRESSED_VERTS, (int)vertexCompression );
-			SET_DYNAMIC_VERTEX_SHADER_COMBO( NUM_LIGHTS, bUseStaticControlFlow ? 0 : lightState.m_nNumLights );
 			SET_DYNAMIC_VERTEX_SHADER( cloak_vs20 );
 
 			// Bind ps_2_b shader so we can get Phong, rim and a cloudier refraction

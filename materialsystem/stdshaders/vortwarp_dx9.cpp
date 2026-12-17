@@ -189,11 +189,8 @@ void DrawVortWarp_DX9( CBaseVSShader *pShader, IMaterialVar** params, IShaderDyn
 		if ( !g_pHardwareConfig->HasFastVertexTextures() )
 #endif
 		{
-			bool bUseStaticControlFlow = g_pHardwareConfig->SupportsStaticControlFlow();
-
 			DECLARE_STATIC_VERTEX_SHADER( vortwarp_vs20 );
 			SET_STATIC_VERTEX_SHADER_COMBO( HALFLAMBERT, bHalfLambert);
-			SET_STATIC_VERTEX_SHADER_COMBO( USE_STATIC_CONTROL_FLOW, bUseStaticControlFlow );
 			SET_STATIC_VERTEX_SHADER( vortwarp_vs20 );
 			
 			if( g_pHardwareConfig->SupportsPixelShaders_2_b() )
@@ -326,13 +323,10 @@ void DrawVortWarp_DX9( CBaseVSShader *pShader, IMaterialVar** params, IShaderDyn
 		if ( !g_pHardwareConfig->HasFastVertexTextures() )
 #endif
 		{
-			bool bUseStaticControlFlow = g_pHardwareConfig->SupportsStaticControlFlow();
-
 			DECLARE_DYNAMIC_VERTEX_SHADER( vortwarp_vs20 );
 			SET_DYNAMIC_VERTEX_SHADER_COMBO( DOWATERFOG,  fogIndex );
 			SET_DYNAMIC_VERTEX_SHADER_COMBO( SKINNING,  numBones > 0 );
 			SET_DYNAMIC_VERTEX_SHADER_COMBO( COMPRESSED_VERTS, (int)vertexCompression );
-			SET_DYNAMIC_VERTEX_SHADER_COMBO( NUM_LIGHTS, bUseStaticControlFlow ? 0 : lightState.m_nNumLights );
 			SET_DYNAMIC_VERTEX_SHADER( vortwarp_vs20 );
 
 			if( g_pHardwareConfig->SupportsPixelShaders_2_b() )

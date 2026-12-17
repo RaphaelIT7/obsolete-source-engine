@@ -83,8 +83,6 @@ BEGIN_VS_SHADER( DecalModulate_dx9,
 			if ( !g_pHardwareConfig->HasFastVertexTextures() )
 #endif
 			{
-				bool bUseStaticControlFlow = g_pHardwareConfig->SupportsStaticControlFlow();
-
 				DECLARE_STATIC_VERTEX_SHADER( vertexlit_and_unlit_generic_vs20 );
 				SET_STATIC_VERTEX_SHADER_COMBO( VERTEXCOLOR,  false );
 				SET_STATIC_VERTEX_SHADER_COMBO( CUBEMAP,  false );
@@ -93,7 +91,6 @@ BEGIN_VS_SHADER( DecalModulate_dx9,
 				SET_STATIC_VERTEX_SHADER_COMBO( SEAMLESS_BASE,  false );
 				SET_STATIC_VERTEX_SHADER_COMBO( SEAMLESS_DETAIL,  false );
 				SET_STATIC_VERTEX_SHADER_COMBO( SEPARATE_DETAIL_UVS, false );
-				SET_STATIC_VERTEX_SHADER_COMBO( USE_STATIC_CONTROL_FLOW, bUseStaticControlFlow );
 				SET_STATIC_VERTEX_SHADER_COMBO( DONT_GAMMA_CONVERT_VERTEX_COLOR, 0 );
 				SET_STATIC_VERTEX_SHADER( vertexlit_and_unlit_generic_vs20 );
 
@@ -185,7 +182,6 @@ BEGIN_VS_SHADER( DecalModulate_dx9,
 				SET_DYNAMIC_VERTEX_SHADER_COMBO( SKINNING, 0 );
 				SET_DYNAMIC_VERTEX_SHADER_COMBO( LIGHTING_PREVIEW, 0 );
 				SET_DYNAMIC_VERTEX_SHADER_COMBO( COMPRESSED_VERTS, (int)vertexCompression );
-				SET_DYNAMIC_VERTEX_SHADER_COMBO( NUM_LIGHTS, 0 );
 				SET_DYNAMIC_VERTEX_SHADER( vertexlit_and_unlit_generic_vs20 );
 
 				if( g_pHardwareConfig->SupportsPixelShaders_2_b() )

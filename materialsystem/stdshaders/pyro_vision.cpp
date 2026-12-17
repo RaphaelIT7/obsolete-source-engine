@@ -216,7 +216,6 @@ BEGIN_VS_SHADER( pyro_vision, "Help for pyro vision" )
 		bool						bNeedRegenStaticCmds = ( !pContextData ) || pShaderShadow;
 		bool						bVertexLit = params[ VERTEX_LIT ]->GetIntValue() != 0;
 		bool						bFullBright = params[ FULLBRIGHT ]->GetIntValue() != 0;
-		bool						bUseStaticControlFlow = g_pHardwareConfig->SupportsStaticControlFlow();
 		bool						bHasVertexColor = IS_FLAG_SET( MATERIAL_VAR_VERTEXCOLOR );
 		bool						bHasBaseTexture2 = ( params[ BASETEXTURE2 ]->IsDefined() ) && ( params[ BASETEXTURE2 ]->IsTexture() );
 		bool						bHasBlendModulateTexture = bHasBaseTexture2 && ( params[ BLENDMODULATETEXTURE ]->IsDefined() ) && ( params[ BLENDMODULATETEXTURE ]->IsTexture() );
@@ -553,7 +552,6 @@ BEGIN_VS_SHADER( pyro_vision, "Help for pyro vision" )
 				SET_STATIC_VERTEX_SHADER_COMBO( BASETEXTURE2, bHasBaseTexture2 );
 				SET_STATIC_VERTEX_SHADER_COMBO( STRIPES, bHasStripes );
 				SET_STATIC_VERTEX_SHADER_COMBO( STRIPES_USE_NORMAL2, bHasStripesNormal2 );
-				SET_STATIC_VERTEX_SHADER_COMBO( USE_STATIC_CONTROL_FLOW, bUseStaticControlFlow );
 				SET_STATIC_VERTEX_SHADER( pyro_vision_vs20 );
 
 				if ( g_pHardwareConfig->SupportsPixelShaders_2_b() )
@@ -651,7 +649,6 @@ BEGIN_VS_SHADER( pyro_vision, "Help for pyro vision" )
 				SET_DYNAMIC_VERTEX_SHADER_COMBO( COMPRESSED_VERTS, (int)vertexCompression );
 				SET_DYNAMIC_VERTEX_SHADER_COMBO( DYNAMIC_LIGHT, lightState.HasDynamicLight() );
 				SET_DYNAMIC_VERTEX_SHADER_COMBO( STATIC_LIGHT,  lightState.m_bStaticLightVertex ? 1 : 0 );
-				SET_DYNAMIC_VERTEX_SHADER_COMBO( NUM_LIGHTS, bUseStaticControlFlow ? 0 : lightState.m_nNumLights );
 				SET_DYNAMIC_VERTEX_SHADER( pyro_vision_vs20 );
 
 				if ( g_pHardwareConfig->SupportsPixelShaders_2_b() )
